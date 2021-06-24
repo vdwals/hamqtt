@@ -1,0 +1,53 @@
+package de.vdw.it.hamqtt.devices;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import lombok.NonNull;
+import lombok.experimental.SuperBuilder;
+import org.apache.commons.lang3.ObjectUtils;
+
+@SuperBuilder
+public abstract class AbstractSensor {
+  @NonNull String objectId;
+
+  Device device;
+
+  Boolean enabledByDefault;
+
+  Integer expireAfter;
+
+  Boolean forceUpdate;
+
+  String icon;
+
+  String name;
+
+  String payloadAvailable;
+
+  String payloadNotAvailable;
+
+  Integer qos;
+
+  String uniqueId;
+
+  String valueTemplate;
+
+  public String getAvailabilityTopic() {
+    return getRelativeTopic(null);
+  }
+
+  @JsonIgnore
+  public abstract String getClassName();
+
+  protected String getRelativeTopic(String topic) {
+    return String.format("~%s", topic != null ? "/" + topic : "");
+  }
+
+  public String getStateTopic() {
+    return getRelativeTopic("state");
+  }
+
+  public String getValueTemplate() {
+    return ObjectUtils.getIfNull(
+        this.valueTemplate, () -> String.format("{{ value_json.%s }}", this.objectId));
+  }
+}

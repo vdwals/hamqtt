@@ -1,0 +1,145 @@
+package de.vdw.it.hamqtt;
+
+import de.vdw.it.hamqtt.devices.IUpdateListener;
+import de.vdw.it.hamqtt.devices.Node;
+import de.vdw.it.hamqtt.devices.binarySensor.BinarySensor;
+import de.vdw.it.hamqtt.devices.binarySensor.DeviceClass;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+import lombok.AccessLevel;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
+import org.eclipse.paho.client.mqttv3.MqttCallback;
+import org.eclipse.paho.client.mqttv3.MqttClient;
+import org.eclipse.paho.client.mqttv3.MqttConnectOptions;
+import org.eclipse.paho.client.mqttv3.MqttException;
+import org.eclipse.paho.client.mqttv3.MqttMessage;
+
+@FieldDefaults(level = AccessLevel.PRIVATE)
+@RequiredArgsConstructor
+@Slf4j
+public class Service implements MqttCallback, IUpdateListener {
+  @NonNull Settings settings;
+
+  MqttConnectOptions options;
+  MqttClient mqtt;
+
+  Node serverSensor;
+
+  List<Node> nodes = new ArrayList<>();
+
+  public void addNodes(Collection<Node> values) {
+    this.nodes.addAll(values);
+  }
+
+  public void connect() {
+    this.serverSensor = Node.builder().nodeId("server").build();
+    this.serverSensor.addSensor(
+        BinarySensor.builder()
+            .name(this.settings.getSensorName())
+            .deviceClass(DeviceClass.connectivity)
+            .objectId("connection")
+            .name("java-mqtt-bridge")
+            .build());
+
+    log.info(
+        "Sensor generated:"
+            + this.serverSensor.getConfigs(
+                this.settings.getDiscoveryTopic(), this.settings.getBaseTopic()));
+
+    this.options = new MqttConnectOptions();
+
+    if (StringUtils.isNotBlank(this.settings.getMqttUsername())
+        && this.settings.getMqttPassword().length > 0) {
+      this.options.setUserName(this.settings.getMqttUsername());
+      this.options.setPassword(this.settings.getMqttPassword());
+    }
+
+    try {
+      this.mqtt =
+          new MqttClient(
+              "tcp://" + this.settings.getMqttHost() + ":" + this.settings.getMqttPort(),
+              this.settings.getSensorName());
+      this.mqtt.setCallback(this);
+
+      this.mqtt.connect(this.options);
+    } catch (MqttException e) {
+      log.error(e.getMessage(), e);
+    }
+  }
+
+  @Override
+  public void connectionLost(Throwable cause) {
+    // TODO Auto-generated method stub
+
+  }
+
+  @Override
+  public void deliveryComplete(IMqttDeliveryToken token) {
+    // TODO Auto-generated method stub
+
+  }
+
+  public void disconnect() {
+    try {
+      this.mqtt.disconnect();
+    } catch (MqttException e) {
+      log.error(e.getMessage(), e);
+    }
+  }
+
+  @Override
+  public void messageArrived(String topic, MqttMessage message) throws Exception {
+    // TODO Auto-generated method stub
+
+  }
+
+  public int publishConfigs() {
+    AtomicInteger counter = new AtomicInteger();
+    this.nodes.forEach(
+        node -> {
+          node.getConfigs(this.settings.getDiscoveryTopic(), this.settings.getBaseTopic())
+              .forEach(
+                  (topic, configJson) -> {
+                    if (counter.get() != -1) {
+                      try {
+                        this.mqtt.publish(topic, new MqttMessage(configJson.getBytes()));
+                        counter.incrementAndGet();
+                      } catch (MqttException e) {
+                        log.error(e.getMessage(), e);
+                        counter.set(-1);
+                      }
+                    }
+                  });
+        });
+
+    return counter.get();
+  }
+
+  public int publishValues() {
+    AtomicInteger counter = new AtomicInteger();
+    this.nodes.forEach(
+        node -> {
+          node.getValues(this.settings.getBaseTopic())
+              .forEach(
+                  (topic, json) -> {
+                    if (counter.get() != -1) {
+                      try {
+                        this.mqtt.publish(topic, new MqttMessage(json.getBytes()));
+                        counter.incrementAndGet();
+                      } catch (MqttException e) {
+                        log.error(e.getMessage(), e);
+                        counter.set(-1);
+                      }
+                    }
+                  });
+        });
+    return counter.get();
+  }
+}
