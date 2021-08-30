@@ -22,6 +22,7 @@
 		<maven.compiler.target>${java.version}</maven.compiler.target>
 		<jackson.version>2.12.3</jackson.version>
 		<slf4j.version>1.7.31</slf4j.version>
+		<javalite.version>2.5-j8</javalite.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -73,6 +74,11 @@
 			<groupId>info.picocli</groupId>
 			<artifactId>picocli</artifactId>
 			<version>4.6.1</version>
+		</dependency><!-- https://mvnrepository.com/artifact/org.javalite/javalite-common -->
+		<dependency>
+			<groupId>org.javalite</groupId>
+			<artifactId>javalite-common</artifactId>
+			<version>${javalite.version}</version>
 		</dependency>
 
 	</dependencies>

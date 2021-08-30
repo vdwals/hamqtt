@@ -1,13 +1,18 @@
 package de.vdw.it.hamqtt.devices;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import de.vdw.it.hamqtt.services.TopicGenerator;
+import java.util.Arrays;
+import lombok.Getter;
 import lombok.NonNull;
 import lombok.experimental.SuperBuilder;
 import org.apache.commons.lang3.ObjectUtils;
 
 @SuperBuilder
 public abstract class AbstractSensor {
-  @NonNull String objectId;
+  private static final String RELATIVE_TOPIC = "~";
+
+  @NonNull @Getter String objectId;
 
   Device device;
 
@@ -32,18 +37,18 @@ public abstract class AbstractSensor {
   String valueTemplate;
 
   public String getAvailabilityTopic() {
-    return getRelativeTopic(null);
+    return getRelativeTopic(TopicGenerator.STATUS);
   }
 
   @JsonIgnore
   public abstract String getClassName();
 
   protected String getRelativeTopic(String topic) {
-    return String.format("~%s", topic != null ? "/" + topic : "");
+    return TopicGenerator.buildTopic(Arrays.asList(RELATIVE_TOPIC, topic));
   }
 
   public String getStateTopic() {
-    return getRelativeTopic("state");
+    return getRelativeTopic(TopicGenerator.DATA_TOPIC);
   }
 
   public String getValueTemplate() {

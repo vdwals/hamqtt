@@ -4,6 +4,9 @@ import de.vdw.it.hamqtt.devices.IUpdateListener;
 import de.vdw.it.hamqtt.devices.Node;
 import de.vdw.it.hamqtt.devices.binarySensor.BinarySensor;
 import de.vdw.it.hamqtt.devices.binarySensor.DeviceClass;
+import de.vdw.it.hamqtt.services.ConfigGenerator;
+import de.vdw.it.hamqtt.services.TopicGenerator;
+import de.vdw.it.hamqtt.services.ValueGenerator;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -27,6 +30,10 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
 public class Service implements MqttCallback, IUpdateListener {
   @NonNull Settings settings;
 
+  private final TopicGenerator topicGenerator = new TopicGenerator();
+  private final ValueGenerator valueGenerator = new ValueGenerator(this.topicGenerator);
+  private final ConfigGenerator configGenerator = new ConfigGenerator(this.topicGenerator);
+
   MqttConnectOptions options;
   MqttClient mqtt;
 
@@ -38,7 +45,7 @@ public class Service implements MqttCallback, IUpdateListener {
     this.nodes.addAll(values);
   }
 
-  public void connect() {
+  private void buildServerSensor() {
     this.serverSensor = Node.builder().nodeId("server").build();
     this.serverSensor.addSensor(
         BinarySensor.builder()
@@ -47,11 +54,17 @@ public class Service implements MqttCallback, IUpdateListener {
             .objectId("connection")
             .name("java-mqtt-bridge")
             .build());
+  }
+
+  public void connect() {
+    buildServerSensor();
 
     log.info(
         "Sensor generated:"
-            + this.serverSensor.getConfigs(
-                this.settings.getDiscoveryTopic(), this.settings.getBaseTopic()));
+            + this.configGenerator.getConfigs(
+                this.serverSensor,
+                this.settings.getDiscoveryTopic(),
+                this.settings.getBaseTopic()));
 
     this.options = new MqttConnectOptions();
 
@@ -64,7 +77,8 @@ public class Service implements MqttCallback, IUpdateListener {
     try {
       this.mqtt =
           new MqttClient(
-              "tcp://" + this.settings.getMqttHost() + ":" + this.settings.getMqttPort(),
+              String.format(
+                  "tcp://%s:%s", this.settings.getMqttHost(), this.settings.getMqttPort()),
               this.settings.getSensorName());
       this.mqtt.setCallback(this);
 
@@ -104,40 +118,38 @@ public class Service implements MqttCallback, IUpdateListener {
     AtomicInteger counter = new AtomicInteger();
     this.nodes.forEach(
         node -> {
-          node.getConfigs(this.settings.getDiscoveryTopic(), this.settings.getBaseTopic())
+          this.configGenerator
+              .getConfigs(node, this.settings.getDiscoveryTopic(), this.settings.getBaseTopic())
               .forEach(
                   (topic, configJson) -> {
-                    if (counter.get() != -1) {
-                      try {
-                        this.mqtt.publish(topic, new MqttMessage(configJson.getBytes()));
-                        counter.incrementAndGet();
-                      } catch (MqttException e) {
-                        log.error(e.getMessage(), e);
-                        counter.set(-1);
-                      }
-                    }
+                    publishMessageIfNoError(topic, configJson, counter);
                   });
         });
 
     return counter.get();
   }
 
+  public void publishMessageIfNoError(String topic, String message, AtomicInteger counter) {
+    if (counter.get() != -1) {
+      try {
+        this.mqtt.publish(topic, new MqttMessage(message.getBytes()));
+        counter.incrementAndGet();
+      } catch (MqttException e) {
+        log.error(e.getMessage(), e);
+        counter.set(-1);
+      }
+    }
+  }
+
   public int publishValues() {
     AtomicInteger counter = new AtomicInteger();
     this.nodes.forEach(
         node -> {
-          node.getValues(this.settings.getBaseTopic())
+          this.valueGenerator
+              .getValues(node, this.settings.getBaseTopic())
               .forEach(
                   (topic, json) -> {
-                    if (counter.get() != -1) {
-                      try {
-                        this.mqtt.publish(topic, new MqttMessage(json.getBytes()));
-                        counter.incrementAndGet();
-                      } catch (MqttException e) {
-                        log.error(e.getMessage(), e);
-                        counter.set(-1);
-                      }
-                    }
+                    publishMessageIfNoError(topic, json, counter);
                   });
         });
     return counter.get();

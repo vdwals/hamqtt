@@ -102,27 +102,27 @@ public class App implements Callable<Integer> {
 
   @Override
   public Integer call() {
-    SettingsBuilder builder = Settings.builder().mqttHost(this.mqttHost);
+    SettingsBuilder settingsBuilder = Settings.builder().mqttHost(this.mqttHost);
     if (StringUtils.isNotBlank(this.baseTopic)) {
-      builder.baseTopic(this.baseTopic);
+      settingsBuilder.baseTopic(this.baseTopic);
     }
     if (StringUtils.isNotBlank(this.discoveryTopic)) {
-      builder.discoveryTopic(this.discoveryTopic);
+      settingsBuilder.discoveryTopic(this.discoveryTopic);
     }
     if (StringUtils.isNotBlank(this.sensorName)) {
-      builder.sensorName(this.sensorName);
+      settingsBuilder.sensorName(this.sensorName);
     }
     if (StringUtils.isNotBlank(this.mqttPort)) {
-      builder.mqttPort(this.mqttPort);
+      settingsBuilder.mqttPort(this.mqttPort);
     }
     if (StringUtils.isNotBlank(this.mqttUsername)) {
-      builder.mqttUsername(this.mqttUsername);
+      settingsBuilder.mqttUsername(this.mqttUsername);
     }
     if (this.mqttPassword != null) {
-      builder.mqttPassword(this.mqttPassword.toCharArray());
+      settingsBuilder.mqttPassword(this.mqttPassword.toCharArray());
     }
 
-    Service s = new Service(builder.build());
+    Service s = new Service(settingsBuilder.build());
 
     s.connect();
 
@@ -150,8 +150,8 @@ public class App implements Callable<Integer> {
             if (!nodeNodeIdMap.containsKey(sensor.nodeId)) {
               Node node = Node.builder().nodeId(sensor.nodeId).build();
               nodeNodeIdMap.put(sensor.nodeId, node);
-              nodeObjectIdMap.put(sensor.objectId, node);
             }
+            nodeObjectIdMap.put(sensor.objectId, nodeNodeIdMap.get(sensor.nodeId));
             nodeNodeIdMap.get(sensor.nodeId).addSensor(sensorDto);
           }
         });

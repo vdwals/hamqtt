@@ -9,7 +9,7 @@ import org.apache.commons.lang3.ObjectUtils;
 @Value
 public class Settings {
 
-  @Builder.Default String discoveryTopic = "homeassistant";
+  @Builder.Default @NonNull String discoveryTopic = "homeassistant";
 
   @NonNull String sensorName;
 
@@ -17,11 +17,11 @@ public class Settings {
 
   @NonNull String mqttHost;
 
-  @Builder.Default String mqttPort = "1883";
+  @Builder.Default @NonNull String mqttPort = "1883";
 
-  String mqttUsername;
+  @NonNull String mqttUsername;
 
-  @Builder.Default char[] mqttPassword = new char[0];
+  @Builder.Default @NonNull char[] mqttPassword = new char[0];
 
   public String getBaseTopic() {
     return ObjectUtils.firstNonNull(this.baseTopic, this.sensorName, this.discoveryTopic);

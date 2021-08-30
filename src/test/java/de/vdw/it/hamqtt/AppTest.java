@@ -6,7 +6,7 @@ import java.nio.file.Files;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import picocli.CommandLine;
 
@@ -16,7 +16,7 @@ class AppTest {
   private String host;
   private String user;
 
-  @BeforeAll
+  @BeforeEach
   void init() {
     try {
       List<String> readAllLines = Files.readAllLines(new File("mqtt-pw.txt").toPath());
@@ -42,6 +42,8 @@ class AppTest {
         cmd.execute(
             "-d",
             "unit_test",
+            "-b",
+            "test_topic",
             "-h",
             this.host,
             "-u",
@@ -57,8 +59,15 @@ class AppTest {
             "-t",
             "Sensor",
             "unit_of_measurement=C",
-            "-b",
-            "test",
+            "-no",
+            "test_node",
+            "-id",
+            "test_temp_2",
+            "-t",
+            "Sensor",
+            "unit_of_measurement=C",
+            "-v",
+            "test_temp_2=31",
             "-v",
             "test_temp=13");
   }
