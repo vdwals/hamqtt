@@ -49,7 +49,7 @@ public class ConfigGenerator {
   }
 
   private String getConfigTopic(String discoveryTopic, AbstractSensor device, String nodeId) {
-    return this.topicGeneratorService.buildTopic(
+    return TopicGenerator.buildTopic(
         Arrays.asList(
             discoveryTopic, device.getClassName(), nodeId, device.getObjectId(), CONFIG_TOPIC));
   }

@@ -3,12 +3,16 @@ package de.vdw.it.hamqtt.devices;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import de.vdw.it.hamqtt.services.TopicGenerator;
 import java.util.Arrays;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NonNull;
+import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import org.apache.commons.lang3.ObjectUtils;
 
 @SuperBuilder
+@EqualsAndHashCode
+@ToString
 public abstract class AbstractSensor {
   private static final String RELATIVE_TOPIC = "~";
 

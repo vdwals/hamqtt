@@ -10,6 +10,7 @@ import de.vdw.it.hamqtt.services.ValueGenerator;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -37,7 +38,8 @@ public class Service implements MqttCallback, IUpdateListener {
   MqttConnectOptions options;
   MqttClient mqtt;
 
-  Node serverSensor;
+  String configTopic;
+  String configMessage;
 
   List<Node> nodes = new ArrayList<>();
 
@@ -46,25 +48,28 @@ public class Service implements MqttCallback, IUpdateListener {
   }
 
   private void buildServerSensor() {
-    this.serverSensor = Node.builder().nodeId("server").build();
-    this.serverSensor.addSensor(
+    Node serverSensor = Node.builder().nodeId("server").build();
+    serverSensor.addSensor(
         BinarySensor.builder()
             .name(this.settings.getSensorName())
             .deviceClass(DeviceClass.connectivity)
             .objectId("connection")
             .name("java-mqtt-bridge")
             .build());
+
+    Map<String, String> configs =
+        this.configGenerator.getConfigs(
+            serverSensor, this.settings.getDiscoveryTopic(), this.settings.getBaseTopic());
+    this.configTopic = configs.keySet().stream().findFirst().get();
+    this.configMessage = configs.get(this.configTopic);
+
+    this.nodes.add(serverSensor);
+
+    log.info(String.format("Sensor generated: %s", serverSensor));
   }
 
   public void connect() {
     buildServerSensor();
-
-    log.info(
-        "Sensor generated:"
-            + this.configGenerator.getConfigs(
-                this.serverSensor,
-                this.settings.getDiscoveryTopic(),
-                this.settings.getBaseTopic()));
 
     this.options = new MqttConnectOptions();
 
@@ -72,6 +77,7 @@ public class Service implements MqttCallback, IUpdateListener {
         && this.settings.getMqttPassword().length > 0) {
       this.options.setUserName(this.settings.getMqttUsername());
       this.options.setPassword(this.settings.getMqttPassword());
+      this.options.setWill(this.configTopic, this.configMessage.getBytes(), 0, false);
     }
 
     try {
@@ -83,6 +89,9 @@ public class Service implements MqttCallback, IUpdateListener {
       this.mqtt.setCallback(this);
 
       this.mqtt.connect(this.options);
+
+      publishConfigs();
+      publishValues();
     } catch (MqttException e) {
       log.error(e.getMessage(), e);
     }
@@ -122,14 +131,14 @@ public class Service implements MqttCallback, IUpdateListener {
               .getConfigs(node, this.settings.getDiscoveryTopic(), this.settings.getBaseTopic())
               .forEach(
                   (topic, configJson) -> {
-                    publishMessageIfNoError(topic, configJson, counter);
+                    publishMessageWhileNoError(topic, configJson, counter);
                   });
         });
 
     return counter.get();
   }
 
-  public void publishMessageIfNoError(String topic, String message, AtomicInteger counter) {
+  public void publishMessageWhileNoError(String topic, String message, AtomicInteger counter) {
     if (counter.get() != -1) {
       try {
         this.mqtt.publish(topic, new MqttMessage(message.getBytes()));
@@ -149,7 +158,7 @@ public class Service implements MqttCallback, IUpdateListener {
               .getValues(node, this.settings.getBaseTopic())
               .forEach(
                   (topic, json) -> {
-                    publishMessageIfNoError(topic, json, counter);
+                    publishMessageWhileNoError(topic, json, counter);
                   });
         });
     return counter.get();

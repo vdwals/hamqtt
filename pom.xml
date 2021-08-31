@@ -4,7 +4,7 @@
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>de.vdw.it</groupId>
 	<artifactId>ha-mqtt-lib</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
+	<version>0.1.0</version>
 	<name>Home Assistant MQTT Autodiscovery lib</name>
 	<description>Library to connect your data to home assistant via an mqtt server in the format of the home assistant mqtt autodiscovery service</description>
 
@@ -57,13 +57,11 @@
 			<artifactId>commons-lang3</artifactId>
 			<version>3.12.0</version>
 		</dependency>
-		<!-- https://mvnrepository.com/artifact/org.slf4j/slf4j-api -->
 		<dependency>
 			<groupId>org.slf4j</groupId>
 			<artifactId>slf4j-api</artifactId>
 			<version>${slf4j.version}</version>
 		</dependency>
-		<!-- https://mvnrepository.com/artifact/org.slf4j/slf4j-simple -->
 		<dependency>
 			<groupId>org.slf4j</groupId>
 			<artifactId>slf4j-simple</artifactId>
@@ -112,8 +110,6 @@
 				<plugin>
 					<groupId>org.apache.maven.plugins</groupId>
 					<artifactId>maven-compiler-plugin</artifactId>
-					<!-- annotationProcessorPaths requires maven-compiler-plugin version 
-						3.5 or higher -->
 					<version>3.8.0</version>
 					<configuration>
 						<annotationProcessorPaths>

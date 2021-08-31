@@ -2,6 +2,7 @@ package de.vdw.it.hamqtt.devices.sensor;
 
 import de.vdw.it.hamqtt.devices.AbstractSensor;
 import lombok.EqualsAndHashCode;
+import lombok.ToString;
 import lombok.Value;
 import lombok.experimental.SuperBuilder;
 import lombok.extern.jackson.Jacksonized;
@@ -9,7 +10,8 @@ import lombok.extern.jackson.Jacksonized;
 @Value
 @SuperBuilder
 @Jacksonized
-@EqualsAndHashCode(callSuper = false)
+@EqualsAndHashCode(callSuper = true)
+@ToString(callSuper = true)
 public class Sensor extends AbstractSensor {
   String lastResetTopic;
 
