@@ -3,7 +3,6 @@ package de.vdw.it.hamqtt;
 import de.vdw.it.hamqtt.devices.IUpdateListener;
 import de.vdw.it.hamqtt.devices.Node;
 import de.vdw.it.hamqtt.devices.binarySensor.BinarySensor;
-import de.vdw.it.hamqtt.devices.binarySensor.DeviceClass;
 import de.vdw.it.hamqtt.services.ConfigGenerator;
 import de.vdw.it.hamqtt.services.TopicGenerator;
 import de.vdw.it.hamqtt.services.ValueGenerator;
@@ -43,16 +42,20 @@ public class Service implements MqttCallback, IUpdateListener {
 
   List<Node> nodes = new ArrayList<>();
 
-  public void addNodes(Collection<Node> values) {
-    this.nodes.addAll(values);
+  public void addNode(Node node) {
+    this.nodes.add(node);
+  }
+
+  public void addNodes(Collection<Node> nodes) {
+    this.nodes.addAll(nodes);
   }
 
   private void buildServerSensor() {
-    Node serverSensor = Node.builder().nodeId("server").build();
+    Node serverSensor = new Node("server");
     serverSensor.addSensor(
         BinarySensor.builder()
             .name(this.settings.getSensorName())
-            .deviceClass(DeviceClass.connectivity)
+            .deviceClass(BinarySensor.DeviceClass.connectivity)
             .objectId("connection")
             .name("java-mqtt-bridge")
             .build());

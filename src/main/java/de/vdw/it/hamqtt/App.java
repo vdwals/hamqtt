@@ -148,7 +148,7 @@ public class App implements Callable<Integer> {
 
           if (sensorDto != null) {
             if (!nodeNodeIdMap.containsKey(sensor.nodeId)) {
-              Node node = Node.builder().nodeId(sensor.nodeId).build();
+              Node node = new Node(sensor.nodeId);
               nodeNodeIdMap.put(sensor.nodeId, node);
             }
             nodeObjectIdMap.put(sensor.objectId, nodeNodeIdMap.get(sensor.nodeId));

@@ -23,6 +23,7 @@
 		<jackson.version>2.12.3</jackson.version>
 		<slf4j.version>1.7.31</slf4j.version>
 		<javalite.version>2.5-j8</javalite.version>
+		<lombok.version>1.18.16</lombok.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -33,7 +34,7 @@
 		<dependency>
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
-			<version>1.18.16</version>
+			<version>${lombok.version}</version>
 			<scope>provided</scope>
 		</dependency>
 		<dependency>
@@ -41,7 +42,6 @@
 			<artifactId>jackson-databind</artifactId>
 			<version>${jackson.version}</version>
 		</dependency>
-
 		<dependency>
 			<groupId>com.fasterxml.jackson.datatype</groupId>
 			<artifactId>jackson-datatype-jdk8</artifactId>
@@ -72,13 +72,18 @@
 			<groupId>info.picocli</groupId>
 			<artifactId>picocli</artifactId>
 			<version>4.6.1</version>
-		</dependency><!-- https://mvnrepository.com/artifact/org.javalite/javalite-common -->
+		</dependency>
 		<dependency>
 			<groupId>org.javalite</groupId>
 			<artifactId>javalite-common</artifactId>
 			<version>${javalite.version}</version>
 		</dependency>
-
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter-engine</artifactId>
+			<version>5.7.2</version>
+			<scope>test</scope>
+		</dependency>
 	</dependencies>
 	<build>
 		<pluginManagement>
@@ -114,14 +119,11 @@
 					<configuration>
 						<annotationProcessorPaths>
 							<path>
-								<groupId>info.picocli</groupId>
-								<artifactId>picocli-codegen</artifactId>
-								<version>4.6.1</version>
+								<groupId>org.projectlombok</groupId>
+								<artifactId>lombok</artifactId>
+								<version>${lombok.version}</version>
 							</path>
 						</annotationProcessorPaths>
-						<compilerArgs>
-							<arg>-Aproject=${project.groupId}/${project.artifactId}</arg>
-						</compilerArgs>
 					</configuration>
 				</plugin>
 			</plugins>
