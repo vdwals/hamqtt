@@ -10,9 +10,9 @@ import lombok.Value;
 public class Node {
   @JsonIgnore @NonNull String nodeId;
 
-  Map<AbstractSensor, String> sensorMap = new HashMap<>();
+  Map<AbstractItem, String> sensorMap = new HashMap<>();
 
-  public void addSensor(AbstractSensor sensorDto) {
+  public void addItem(AbstractItem sensorDto) {
     this.sensorMap.put(sensorDto, "");
   }
 

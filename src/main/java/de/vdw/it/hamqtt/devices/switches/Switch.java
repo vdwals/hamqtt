@@ -1,0 +1,29 @@
+package de.vdw.it.hamqtt.devices.switches;
+
+import de.vdw.it.hamqtt.devices.AbstractItem;
+import de.vdw.it.hamqtt.services.TopicGenerator;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
+import lombok.Value;
+import lombok.experimental.SuperBuilder;
+import lombok.extern.jackson.Jacksonized;
+
+@Value
+@SuperBuilder
+@Jacksonized
+@EqualsAndHashCode(callSuper = true)
+@ToString(callSuper = true)
+public class Switch extends AbstractItem {
+  Boolean optimistic, enabledByDefault, retain;
+
+  String payloadOn, payloadOff, stateOn, stateOff;
+
+  @Override
+  public String getClassName() {
+    return "switch";
+  }
+
+  public String getCommandTopic() {
+    return getRelativeTopic(TopicGenerator.COMMAND_TOPIC);
+  }
+}

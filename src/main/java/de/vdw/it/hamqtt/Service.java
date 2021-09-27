@@ -52,7 +52,7 @@ public class Service implements MqttCallback, IUpdateListener {
 
   private void buildServerSensor() {
     Node serverSensor = new Node("server");
-    serverSensor.addSensor(
+    serverSensor.addItem(
         BinarySensor.builder()
             .name(this.settings.getSensorName())
             .deviceClass(BinarySensor.DeviceClass.connectivity)

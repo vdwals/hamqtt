@@ -2,7 +2,7 @@ package de.vdw.it.hamqtt.services;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import de.vdw.it.hamqtt.availability.Availability;
-import de.vdw.it.hamqtt.devices.AbstractSensor;
+import de.vdw.it.hamqtt.devices.AbstractItem;
 import de.vdw.it.hamqtt.devices.Node;
 import de.vdw.it.hamqtt.utils.JsonUtils;
 import java.util.AbstractMap;
@@ -27,7 +27,7 @@ public class ValueGenerator {
       Node node,
       String valueTopic,
       Map<String, Object> valueMaps,
-      AbstractSensor sensor,
+      AbstractItem sensor,
       String value) {
     String fullStateTopic =
         this.topicGenerator.getFullStateTopic(valueTopic, sensor, node.getNodeId());

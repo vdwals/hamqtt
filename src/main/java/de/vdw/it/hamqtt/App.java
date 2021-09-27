@@ -1,7 +1,7 @@
 package de.vdw.it.hamqtt;
 
 import de.vdw.it.hamqtt.Settings.SettingsBuilder;
-import de.vdw.it.hamqtt.devices.AbstractSensor;
+import de.vdw.it.hamqtt.devices.AbstractItem;
 import de.vdw.it.hamqtt.devices.Node;
 import de.vdw.it.hamqtt.devices.binarySensor.BinarySensor;
 import de.vdw.it.hamqtt.utils.JsonUtils;
@@ -129,32 +129,33 @@ public class App implements Callable<Integer> {
     Map<String, Node> nodeNodeIdMap = new HashMap<>();
     Map<String, Node> nodeObjectIdMap = new HashMap<>();
 
-    this.sensors.forEach(
-        sensor -> {
-          AbstractSensor sensorDto = null;
-          switch (sensor.type) {
-            case "Binary_Sensor":
-              sensorDto =
-                  JsonUtils.jsonMapper.convertValue(sensor.getAttributes(), BinarySensor.class);
-              break;
-            case "Sensor":
-              sensorDto =
-                  JsonUtils.jsonMapper.convertValue(
-                      sensor.getAttributes(), de.vdw.it.hamqtt.devices.sensor.Sensor.class);
-              break;
-            default:
-              break;
-          }
+    this.sensors.forEach(sensor -> {
+      AbstractItem sensorDto = null;
+      switch (sensor.type) {
+        case "Binary_Sensor":
+          sensorDto = JsonUtils.jsonMapper.convertValue(sensor.getAttributes(), BinarySensor.class);
+          break;
+        case "Sensor":
+          sensorDto = JsonUtils.jsonMapper.convertValue(sensor.getAttributes(),
+              de.vdw.it.hamqtt.devices.sensor.Sensor.class);
+          break;
+        case "Switch":
+          sensorDto = JsonUtils.jsonMapper.convertValue(sensor.getAttributes(),
+              de.vdw.it.hamqtt.devices.switches.Switch.class);
+          break;
+        default:
+          break;
+      }
 
-          if (sensorDto != null) {
-            if (!nodeNodeIdMap.containsKey(sensor.nodeId)) {
-              Node node = new Node(sensor.nodeId);
-              nodeNodeIdMap.put(sensor.nodeId, node);
-            }
-            nodeObjectIdMap.put(sensor.objectId, nodeNodeIdMap.get(sensor.nodeId));
-            nodeNodeIdMap.get(sensor.nodeId).addSensor(sensorDto);
-          }
-        });
+      if (sensorDto != null) {
+        if (!nodeNodeIdMap.containsKey(sensor.nodeId)) {
+          Node node = new Node(sensor.nodeId);
+          nodeNodeIdMap.put(sensor.nodeId, node);
+        }
+        nodeObjectIdMap.put(sensor.objectId, nodeNodeIdMap.get(sensor.nodeId));
+        nodeNodeIdMap.get(sensor.nodeId).addItem(sensorDto);
+      }
+    });
 
     s.addNodes(nodeNodeIdMap.values());
 

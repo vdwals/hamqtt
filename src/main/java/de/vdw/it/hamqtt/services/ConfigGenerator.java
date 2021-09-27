@@ -1,7 +1,7 @@
 package de.vdw.it.hamqtt.services;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import de.vdw.it.hamqtt.devices.AbstractSensor;
+import de.vdw.it.hamqtt.devices.AbstractItem;
 import de.vdw.it.hamqtt.devices.Node;
 import de.vdw.it.hamqtt.utils.JsonUtils;
 import java.util.AbstractMap;
@@ -19,7 +19,7 @@ public class ConfigGenerator {
 
   private final TopicGenerator topicGeneratorService;
 
-  private String getConfigJson(String baseTopic, AbstractSensor device, String nodeId)
+  private String getConfigJson(String baseTopic, AbstractItem device, String nodeId)
       throws JsonProcessingException {
     @SuppressWarnings("unchecked")
     Map<String, Object> map = JsonUtils.jsonMapper.convertValue(device, Map.class);
@@ -48,7 +48,7 @@ public class ConfigGenerator {
         .collect(Collectors.toMap(Entry::getKey, Entry::getValue));
   }
 
-  private String getConfigTopic(String discoveryTopic, AbstractSensor device, String nodeId) {
+  private String getConfigTopic(String discoveryTopic, AbstractItem device, String nodeId) {
     return TopicGenerator.buildTopic(
         Arrays.asList(
             discoveryTopic, device.getClassName(), nodeId, device.getObjectId(), CONFIG_TOPIC));

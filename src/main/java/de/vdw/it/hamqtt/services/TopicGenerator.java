@@ -1,6 +1,6 @@
 package de.vdw.it.hamqtt.services;
 
-import de.vdw.it.hamqtt.devices.AbstractSensor;
+import de.vdw.it.hamqtt.devices.AbstractItem;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -14,6 +14,8 @@ public class TopicGenerator {
 
   public static final String DATA_TOPIC = "data";
 
+  public static final String COMMAND_TOPIC = "set";
+
   public static final String DELIMITER = "/";
 
   public static String buildTopic(List<Object> topics) {
@@ -22,15 +24,15 @@ public class TopicGenerator {
     return Util.join(filteredList, DELIMITER);
   }
 
-  public String getFullDataTopic(String valueTopic, AbstractSensor device, String nodeId) {
+  public String getFullDataTopic(String valueTopic, AbstractItem device, String nodeId) {
     return buildTopic(Arrays.asList(getFullTopic(valueTopic, device, nodeId), DATA_TOPIC));
   }
 
-  public String getFullStateTopic(String valueTopic, AbstractSensor device, String nodeId) {
+  public String getFullStateTopic(String valueTopic, AbstractItem device, String nodeId) {
     return buildTopic(Arrays.asList(getFullTopic(valueTopic, device, nodeId), STATUS));
   }
 
-  public String getFullTopic(String valueTopic, AbstractSensor device, String nodeId) {
+  public String getFullTopic(String valueTopic, AbstractItem device, String nodeId) {
     return buildTopic(Arrays.asList(valueTopic, NODES_TOPIC, device.getClassName(), nodeId));
   }
 }
