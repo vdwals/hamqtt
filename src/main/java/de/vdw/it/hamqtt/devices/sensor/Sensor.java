@@ -15,7 +15,7 @@ import lombok.extern.jackson.Jacksonized;
 public class Sensor extends AbstractSensor {
 
   public enum DeviceClass {
-    /** Generic on/off. This is the default and doesn�t need to be set. */
+    /** Generic on/off. This is the default and doesn't need to be set. */
     None,
     /** Percentage of battery that is left. */
     battery,

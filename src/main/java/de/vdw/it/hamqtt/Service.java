@@ -1,6 +1,5 @@
 package de.vdw.it.hamqtt;
 
-import de.vdw.it.hamqtt.devices.IUpdateListener;
 import de.vdw.it.hamqtt.devices.Node;
 import de.vdw.it.hamqtt.devices.binarySensor.BinarySensor;
 import de.vdw.it.hamqtt.services.ConfigGenerator;
@@ -27,12 +26,14 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @RequiredArgsConstructor
 @Slf4j
-public class Service implements MqttCallback, IUpdateListener {
+public class Service implements MqttCallback {
   @NonNull Settings settings;
 
-  private final TopicGenerator topicGenerator = new TopicGenerator();
-  private final ValueGenerator valueGenerator = new ValueGenerator(this.topicGenerator);
-  private final ConfigGenerator configGenerator = new ConfigGenerator(this.topicGenerator);
+  final TopicGenerator topicGenerator = new TopicGenerator();
+  final ValueGenerator valueGenerator = new ValueGenerator(this.topicGenerator);
+  final ConfigGenerator configGenerator = new ConfigGenerator(this.topicGenerator);
+
+  final List<IMqttUpdateListener> listener = new ArrayList<>();
 
   MqttConnectOptions options;
   MqttClient mqtt;
@@ -48,6 +49,10 @@ public class Service implements MqttCallback, IUpdateListener {
 
   public void addNodes(Collection<Node> nodes) {
     this.nodes.addAll(nodes);
+  }
+
+  public void addListener(IMqttUpdateListener mqttUpdateListener) {
+    this.listener.add(mqttUpdateListener);
   }
 
   private void buildServerSensor() {
@@ -95,6 +100,8 @@ public class Service implements MqttCallback, IUpdateListener {
 
       publishConfigs();
       publishValues();
+
+      listener.forEach(IMqttUpdateListener::connected);
     } catch (MqttException e) {
       log.error(e.getMessage(), e);
     }
@@ -102,8 +109,7 @@ public class Service implements MqttCallback, IUpdateListener {
 
   @Override
   public void connectionLost(Throwable cause) {
-    // TODO Auto-generated method stub
-
+    listener.forEach(IMqttUpdateListener::connectionLost);
   }
 
   @Override
@@ -115,6 +121,7 @@ public class Service implements MqttCallback, IUpdateListener {
   public void disconnect() {
     try {
       this.mqtt.disconnect();
+      listener.forEach(IMqttUpdateListener::disconnected);
     } catch (MqttException e) {
       log.error(e.getMessage(), e);
     }
@@ -122,8 +129,7 @@ public class Service implements MqttCallback, IUpdateListener {
 
   @Override
   public void messageArrived(String topic, MqttMessage message) throws Exception {
-    // TODO Auto-generated method stub
-
+    listener.forEach(listener -> listener.received(topic, message));
   }
 
   public int publishConfigs() {
@@ -141,7 +147,7 @@ public class Service implements MqttCallback, IUpdateListener {
     return counter.get();
   }
 
-  public void publishMessageWhileNoError(String topic, String message, AtomicInteger counter) {
+  private void publishMessageWhileNoError(String topic, String message, AtomicInteger counter) {
     if (counter.get() != -1) {
       try {
         this.mqtt.publish(topic, new MqttMessage(message.getBytes()));

@@ -51,7 +51,7 @@ class AppTest {
             "-pw",
             this.password,
             "-n",
-            "test-temperatur",
+            "test-temperature",
             "-no",
             "test_node",
             "-id",
