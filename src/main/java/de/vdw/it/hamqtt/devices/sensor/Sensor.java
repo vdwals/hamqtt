@@ -1,6 +1,7 @@
 package de.vdw.it.hamqtt.devices.sensor;
 
 import de.vdw.it.hamqtt.devices.AbstractSensor;
+import de.vdw.it.hamqtt.devices.IDeviceClass;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import lombok.Value;
@@ -14,7 +15,7 @@ import lombok.extern.jackson.Jacksonized;
 @ToString(callSuper = true)
 public class Sensor extends AbstractSensor {
 
-  public enum DeviceClass {
+  public enum DeviceClass implements IDeviceClass {
     /** Generic on/off. This is the default and doesn't need to be set. */
     None,
     /** Percentage of battery that is left. */

@@ -46,5 +46,4 @@ public abstract class AbstractItem {
   public String getStateTopic() {
     return getRelativeTopic(TopicGenerator.DATA_TOPIC);
   }
-
 }
