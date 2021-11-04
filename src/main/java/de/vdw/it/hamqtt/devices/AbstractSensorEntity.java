@@ -8,7 +8,7 @@ import org.apache.commons.lang3.ObjectUtils;
 @SuperBuilder
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
-public abstract class AbstractSensor extends AbstractItem {
+public abstract class AbstractSensorEntity extends AbstractEntity {
 
   Boolean enabledByDefault;
 

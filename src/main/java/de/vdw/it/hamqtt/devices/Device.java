@@ -1,20 +1,31 @@
 package de.vdw.it.hamqtt.devices;
 
-import java.util.List;
-import lombok.Builder;
-import lombok.Value;
-import lombok.extern.jackson.Jacksonized;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
-@Builder
+import java.util.HashMap;
+import java.util.Map;
+
+import lombok.NonNull;
+import lombok.Value;
+
 @Value
-@Jacksonized
 public class Device {
-  List<String> connections;
-  List<String> identifiers;
-  String manufacturer;
-  String model;
-  String suggested_area;
-  String name;
-  String swVersion;
-  String viaDevice;
+    @JsonIgnore
+    @NonNull String nodeId;
+    
+    Map<AbstractEntity, String> entityMap = new HashMap<>();
+    
+    public void addItem(AbstractEntity sensorDto) {
+        this.entityMap.put(sensorDto, "");
+    }
+    
+    public void updateValue(String objectId, String value) {
+        this.entityMap.keySet()
+                      .stream()
+                      .filter(sensor -> sensor.objectId.equals(objectId))
+                      .findFirst()
+                      .ifPresent(sensor -> {
+                          this.entityMap.put(sensor, value);
+                      });
+    }
 }

@@ -2,8 +2,8 @@ package de.vdw.it.hamqtt.services;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import de.vdw.it.hamqtt.availability.Availability;
-import de.vdw.it.hamqtt.devices.AbstractItem;
-import de.vdw.it.hamqtt.devices.Node;
+import de.vdw.it.hamqtt.devices.AbstractEntity;
+import de.vdw.it.hamqtt.devices.Device;
 import de.vdw.it.hamqtt.utils.JsonUtils;
 import java.util.AbstractMap;
 import java.util.AbstractMap.SimpleEntry;
@@ -24,20 +24,20 @@ public class ValueGenerator {
 
   @SuppressWarnings("unchecked")
   private void createTopicMap(
-      Node node,
+      Device device,
       String valueTopic,
       Map<String, Object> valueMaps,
-      AbstractItem sensor,
+      AbstractEntity sensor,
       String value) {
     String fullStateTopic =
-        this.topicGenerator.getFullStateTopic(valueTopic, sensor, node.getNodeId());
+        this.topicGenerator.getFullStateTopic(valueTopic, sensor, device.getNodeId());
 
     if (StringUtils.isNotBlank(value)) {
       valueMaps.put(fullStateTopic, Availability.ONLINE);
 
       Map<String, String> valueMap = new HashMap<>();
       String fullDataTopic =
-          this.topicGenerator.getFullDataTopic(valueTopic, sensor, node.getNodeId());
+          this.topicGenerator.getFullDataTopic(valueTopic, sensor, device.getNodeId());
       valueMap =
           ObjectUtils.defaultIfNull(
               (Map<String, String>) valueMaps.putIfAbsent(fullDataTopic, valueMap), valueMap);
@@ -58,12 +58,12 @@ public class ValueGenerator {
     return null;
   }
 
-  public Map<String, String> getValues(Node node, String valueTopic) {
+  public Map<String, String> getValues(Device device, String valueTopic) {
     Map<String, Object> valueMaps = new HashMap<>();
-    node.getSensorMap()
-        .forEach(
+    device.getEntityMap()
+          .forEach(
             (sensor, value) -> {
-              createTopicMap(node, valueTopic, valueMaps, sensor, value);
+              createTopicMap(device, valueTopic, valueMaps, sensor, value);
             });
 
     return valueMaps

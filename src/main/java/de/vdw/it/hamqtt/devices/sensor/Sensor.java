@@ -1,6 +1,6 @@
 package de.vdw.it.hamqtt.devices.sensor;
 
-import de.vdw.it.hamqtt.devices.AbstractSensor;
+import de.vdw.it.hamqtt.devices.AbstractSensorEntity;
 import de.vdw.it.hamqtt.devices.IDeviceClass;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
@@ -13,7 +13,7 @@ import lombok.extern.jackson.Jacksonized;
 @Jacksonized
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
-public class Sensor extends AbstractSensor {
+public class Sensor extends AbstractSensorEntity {
 
   public enum DeviceClass implements IDeviceClass {
     /** Generic on/off. This is the default and doesn't need to be set. */

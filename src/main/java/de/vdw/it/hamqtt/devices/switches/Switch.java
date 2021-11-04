@@ -1,6 +1,6 @@
 package de.vdw.it.hamqtt.devices.switches;
 
-import de.vdw.it.hamqtt.devices.AbstractItem;
+import de.vdw.it.hamqtt.devices.AbstractEntity;
 import de.vdw.it.hamqtt.services.TopicGenerator;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
@@ -13,7 +13,7 @@ import lombok.extern.jackson.Jacksonized;
 @Jacksonized
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
-public class Switch extends AbstractItem {
+public class Switch extends AbstractEntity {
   Boolean optimistic, enabledByDefault, retain;
 
   String payloadOn, payloadOff, stateOn, stateOff;

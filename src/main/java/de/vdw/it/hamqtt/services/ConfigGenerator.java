@@ -1,8 +1,8 @@
 package de.vdw.it.hamqtt.services;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import de.vdw.it.hamqtt.devices.AbstractItem;
-import de.vdw.it.hamqtt.devices.Node;
+import de.vdw.it.hamqtt.devices.AbstractEntity;
+import de.vdw.it.hamqtt.devices.Device;
 import de.vdw.it.hamqtt.utils.JsonUtils;
 import java.util.AbstractMap;
 import java.util.Arrays;
@@ -19,7 +19,7 @@ public class ConfigGenerator {
 
   private final TopicGenerator topicGeneratorService;
 
-  private String getConfigJson(String baseTopic, AbstractItem device, String nodeId)
+  private String getConfigJson(String baseTopic, AbstractEntity device, String nodeId)
       throws JsonProcessingException {
     @SuppressWarnings("unchecked")
     Map<String, Object> map = JsonUtils.jsonMapper.convertValue(device, Map.class);
@@ -28,27 +28,27 @@ public class ConfigGenerator {
     return JsonUtils.jsonMapper.writeValueAsString(map);
   }
 
-  public Map<String, String> getConfigs(Node node, String discoveryTopic, String baseTopic) {
-    return node.getSensorMap()
-        .entrySet()
-        .stream()
-        .map(
+  public Map<String, String> getConfigs(Device device, String discoveryTopic, String baseTopic) {
+    return device.getEntityMap()
+                 .entrySet()
+                 .stream()
+                 .map(
             entry -> {
-              String topic = getConfigTopic(discoveryTopic, entry.getKey(), node.getNodeId());
+              String topic = getConfigTopic(discoveryTopic, entry.getKey(), device.getNodeId());
               String config = null;
               try {
-                config = getConfigJson(baseTopic, entry.getKey(), node.getNodeId());
+                config = getConfigJson(baseTopic, entry.getKey(), device.getNodeId());
               } catch (JsonProcessingException e) {
                 log.error(e.getMessage(), e);
               }
 
               return new AbstractMap.SimpleEntry<>(topic, config);
             })
-        .filter(entry -> entry.getValue() != null)
-        .collect(Collectors.toMap(Entry::getKey, Entry::getValue));
+                 .filter(entry -> entry.getValue() != null)
+                 .collect(Collectors.toMap(Entry::getKey, Entry::getValue));
   }
 
-  private String getConfigTopic(String discoveryTopic, AbstractItem device, String nodeId) {
+  private String getConfigTopic(String discoveryTopic, AbstractEntity device, String nodeId) {
     return TopicGenerator.buildTopic(
         Arrays.asList(
             discoveryTopic, device.getClassName(), nodeId, device.getObjectId(), CONFIG_TOPIC));

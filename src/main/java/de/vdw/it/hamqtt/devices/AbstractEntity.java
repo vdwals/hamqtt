@@ -12,7 +12,7 @@ import lombok.experimental.SuperBuilder;
 @SuperBuilder
 @EqualsAndHashCode
 @ToString
-public abstract class AbstractItem {
+public abstract class AbstractEntity {
   private static final String RELATIVE_TOPIC = "~";
   
   @NonNull @Getter String objectId;
@@ -21,7 +21,7 @@ public abstract class AbstractItem {
 
   String uniqueId;
 
-  Device device;
+  DeviceInformation device;
 
   String icon;
 
