@@ -3,6 +3,8 @@ package de.vdw.it.hamqtt.services;
 import de.vdw.it.hamqtt.IMqttUpdateListener;
 import de.vdw.it.hamqtt.Service;
 import de.vdw.it.hamqtt.Settings;
+import de.vdw.it.hamqtt.availability.Availability;
+import de.vdw.it.hamqtt.availability.AvailabilityEnum;
 import de.vdw.it.hamqtt.devices.Device;
 import de.vdw.it.hamqtt.devices.binarySensor.BinarySensor;
 import lombok.AccessLevel;
@@ -13,6 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.eclipse.paho.client.mqttv3.*;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -23,7 +26,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 @RequiredArgsConstructor
 @Slf4j
 public class MqttService implements Service {
-    @NonNull Settings settings;
+    public static final String   OBJECT_ID = "connection";
+    @NonNull            Settings settings;
     
     final TopicGenerator  topicGenerator  = new TopicGenerator();
     final ValueGenerator  valueGenerator  = new ValueGenerator(this.topicGenerator);
@@ -53,11 +57,11 @@ public class MqttService implements Service {
     
     private void buildServerSensor() {
         Device serverSensor = new Device("server");
-        serverSensor.addItem(BinarySensor.builder()
-                                         .name(this.settings.getSensorName())
-                                         .deviceClass(BinarySensor.DeviceClass.connectivity)
-                                         .objectId("connection")
-                                         .build());
+        serverSensor.addEntity(BinarySensor.builder()
+                                           .name(this.settings.getSensorName())
+                                           .deviceClass(BinarySensor.DeviceClass.connectivity)
+                                           .objectId(OBJECT_ID)
+                                           .build());
         
         Map<String, String> configs = this.configGenerator.getConfigs(serverSensor,
                                                                       this.settings.getDiscoveryTopic(),
@@ -66,6 +70,7 @@ public class MqttService implements Service {
         this.configMessage = configs.get(this.configTopic);
         
         this.devices.add(serverSensor);
+        serverSensor.updateValue(OBJECT_ID, AvailabilityEnum.ONLINE);
         
         log.info(String.format("Sensor generated: %s", serverSensor));
     }
@@ -132,17 +137,19 @@ public class MqttService implements Service {
                                             this.settings.getDiscoveryTopic(),
                                             this.settings.getBaseTopic())
                                 .forEach((topic, configJson) -> {
-                                    publishMessageWhileNoError(topic, configJson, counter);
+                                    publishMessageWhileNoError(topic,
+                                                               configJson.getBytes(StandardCharsets.UTF_8),
+                                                               counter);
                                 });
         });
         
         return counter.get();
     }
     
-    private void publishMessageWhileNoError(String topic, String message, AtomicInteger counter) {
+    private void publishMessageWhileNoError(String topic, byte[] message, AtomicInteger counter) {
         if (counter.get() != -1) {
             try {
-                this.mqtt.publish(topic, new MqttMessage(message.getBytes()));
+                this.mqtt.publish(topic, new MqttMessage(message));
                 counter.incrementAndGet();
             } catch (MqttException e) {
                 log.error(e.getMessage(), e);

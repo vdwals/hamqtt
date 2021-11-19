@@ -25,14 +25,14 @@ public class TopicGenerator {
   }
 
   public String getFullDataTopic(String valueTopic, AbstractEntity device, String nodeId) {
-    return buildTopic(Arrays.asList(getFullTopic(valueTopic, device, nodeId), DATA_TOPIC));
+    return buildTopic(List.of(getFullTopic(valueTopic, device, nodeId), DATA_TOPIC));
   }
 
   public String getFullStateTopic(String valueTopic, AbstractEntity device, String nodeId) {
-    return buildTopic(Arrays.asList(getFullTopic(valueTopic, device, nodeId), STATUS));
+    return buildTopic(List.of(getFullTopic(valueTopic, device, nodeId), STATUS));
   }
 
   public String getFullTopic(String valueTopic, AbstractEntity device, String nodeId) {
-    return buildTopic(Arrays.asList(valueTopic, NODES_TOPIC, device.getClassName(), nodeId));
+    return buildTopic(List.of(valueTopic, NODES_TOPIC, device.getClassName(), nodeId));
   }
 }

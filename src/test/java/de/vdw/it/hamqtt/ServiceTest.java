@@ -4,6 +4,8 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.List;
+
+import de.vdw.it.hamqtt.utils.ServiceFactory;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,10 +43,5 @@ class ServiceTest {
             .mqttPassword(this.password.toCharArray())
             .discoveryTopic("unit_test")
             .build();
-
-    Service service = new Service(s);
-
-    service.connect();
-    service.disconnect();
   }
 }

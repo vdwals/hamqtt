@@ -1,10 +1,9 @@
 package de.vdw.it.hamqtt;
 
-import de.vdw.it.hamqtt.Settings.SettingsBuilder;
 import de.vdw.it.hamqtt.devices.AbstractEntity;
 import de.vdw.it.hamqtt.devices.Device;
+import de.vdw.it.hamqtt.devices.DeviceInformation;
 import de.vdw.it.hamqtt.devices.binarySensor.BinarySensor;
-import de.vdw.it.hamqtt.services.MqttService;
 import de.vdw.it.hamqtt.utils.JsonUtils;
 
 import java.util.HashMap;
@@ -13,7 +12,6 @@ import java.util.Map;
 import java.util.concurrent.Callable;
 
 import de.vdw.it.hamqtt.utils.ServiceFactory;
-import org.apache.commons.lang3.StringUtils;
 import picocli.CommandLine.ArgGroup;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
@@ -113,7 +111,7 @@ public class App implements Callable<Integer> {
                     idDeviceMap.put(entity.deviceId, device);
                 }
                 objectIdDeviceMap.put(entity.objectId, idDeviceMap.get(entity.deviceId));
-                idDeviceMap.get(entity.deviceId).addItem(entityDto);
+                idDeviceMap.get(entity.deviceId).addEntity(entityDto);
             }
         });
         

@@ -4,7 +4,7 @@
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>de.vdw.it</groupId>
 	<artifactId>ha-mqtt-lib</artifactId>
-	<version>1.0.0</version>
+	<version>1.4.0</version>
 	<name>Home Assistant MQTT Autodiscovery lib</name>
 	<description>Library to connect your data to home assistant via an mqtt server in the format of the home assistant mqtt autodiscovery service</description>
 
@@ -22,6 +22,8 @@
 		<slf4j.version>1.7.31</slf4j.version>
 		<javalite.version>3.0-j11</javalite.version>
 		<lombok.version>1.18.20</lombok.version>
+		<junit.version>5.7.2</junit.version>
+		<commons-text.version>1.9</commons-text.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -79,9 +81,15 @@
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>
 			<artifactId>junit-jupiter-engine</artifactId>
-			<version>5.7.2</version>
+			<version>${junit.version}</version>
 			<scope>test</scope>
 		</dependency>
+		<dependency>
+			<groupId>org.apache.commons</groupId>
+			<artifactId>commons-text</artifactId>
+			<version>${commons-text.version}</version>
+		</dependency>
+
 	</dependencies>
 	<build>
 		<pluginManagement>
