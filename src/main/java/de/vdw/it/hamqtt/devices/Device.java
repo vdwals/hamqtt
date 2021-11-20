@@ -1,30 +1,25 @@
 package de.vdw.it.hamqtt.devices;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-
 import java.util.HashMap;
 import java.util.Map;
 
 import lombok.*;
 
+@Value
 @RequiredArgsConstructor
 public class Device {
-    @JsonIgnore
-    @NonNull
-    @Getter
-    private String nodeId;
+    private final String nodeId;
     
-    @JsonIgnore
-    @Getter
-    private DeviceInformation deviceInformation;
+    private final DeviceInformation deviceInformation;
     
-    public Device(String nodeId, DeviceInformation deviceInformation) {
-        this.nodeId = nodeId;
-        this.deviceInformation = deviceInformation;
+    public Device(String nodeId) {
+        this.nodeId            = nodeId;
+        this.deviceInformation = null;
     }
     
-    @Getter
-    Map<AbstractEntity, Object> entityMap = new HashMap<>();
+    private final Map<AbstractEntity, Object> entityMap = new HashMap<>();
+    
+    private final Map<String, Map<String, Object>> rawValueMap = new HashMap<>();
     
     public void addEntity(AbstractEntity sensorDto) {
         this.entityMap.put(sensorDto, "");
@@ -38,5 +33,13 @@ public class Device {
                       .ifPresent(sensor -> {
                           this.entityMap.put(sensor, value);
                       });
+    }
+    
+    public void updateRawValue(String className, String key, Object value) {
+        if (!rawValueMap.containsKey(className)) {
+            rawValueMap.put(className, new HashMap<>());
+        }
+        
+        rawValueMap.get(className).put(key, value);
     }
 }

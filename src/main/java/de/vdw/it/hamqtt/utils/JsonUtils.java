@@ -22,4 +22,8 @@ public class JsonUtils {
           .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
           .setSerializationInclusion(Include.NON_NULL)
           .setPropertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE);
+  
+  public static String toSnakeCase(String s) {
+    return s.replaceAll("([a-z])([A-Z]+)","$1_$2").toLowerCase();
+  }
 }
