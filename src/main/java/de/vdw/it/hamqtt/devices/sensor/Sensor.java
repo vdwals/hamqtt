@@ -125,16 +125,16 @@ public class Sensor extends AbstractSensorEntity {
     }
     
     public String getNativeValueTemplate() {
-        if (isNative()) {
+        /*if (isNative()) {
             return super.getValueTemplate();
-        }
+        }*/
         return null;
     }
     
     public String getNativeUnitOfMeasurement() {
-        if (isNative()) {
+        /*if (isNative()) {
             return unitOfMeasurement;
-        }
+        }*/
         return null;
     }
     
