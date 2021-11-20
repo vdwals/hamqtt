@@ -110,20 +110,6 @@ public class Sensor extends AbstractSensorEntity {
         return lastResetValueTemplate;
     }
     
-    public String getValueTemplate() {
-        if (isNative()) {
-            return null;
-        }
-        return super.getValueTemplate();
-    }
-    
-    public String getUnitOfMeasurement() {
-        if (isNative()) {
-            return null;
-        }
-        return unitOfMeasurement;
-    }
-    
     public String getNativeValueTemplate() {
         /*if (isNative()) {
             return super.getValueTemplate();
