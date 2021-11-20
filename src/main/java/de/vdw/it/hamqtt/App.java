@@ -2,7 +2,6 @@ package de.vdw.it.hamqtt;
 
 import de.vdw.it.hamqtt.devices.AbstractEntity;
 import de.vdw.it.hamqtt.devices.Device;
-import de.vdw.it.hamqtt.devices.DeviceInformation;
 import de.vdw.it.hamqtt.devices.binarySensor.BinarySensor;
 import de.vdw.it.hamqtt.utils.JsonUtils;
 
@@ -71,15 +70,15 @@ public class App implements Callable<Integer> {
     
     @Override
     public Integer call() {
-        Service s = ServiceFactory.getMqttService(this.mqttHost,
-                                                  this.mqttPort,
-                                                  this.mqttUsername,
+        HomeAssistantMQTTService s = ServiceFactory.getMqttService(this.mqttHost,
+                                                                   this.mqttPort,
+                                                                   this.mqttUsername,
                                                   this.mqttPassword == null
                                                           ? null
                                                           : this.mqttPassword.toCharArray(),
-                                                  this.baseTopic,
-                                                  this.discoveryTopic,
-                                                  this.sensorName);
+                                                                   this.baseTopic,
+                                                                   this.discoveryTopic,
+                                                                   this.sensorName);
         
         s.connect();
         

@@ -25,7 +25,7 @@ import org.eclipse.paho.client.mqttv3.MqttConnectOptions;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 
-public interface Service extends MqttCallback {
+public interface HomeAssistantMQTTService extends MqttCallback {
     void addDevice(Device device);
     
     void addDevices(Collection<Device> devices);

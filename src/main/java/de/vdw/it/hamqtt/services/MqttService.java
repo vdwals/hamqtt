@@ -1,9 +1,8 @@
 package de.vdw.it.hamqtt.services;
 
 import de.vdw.it.hamqtt.IMqttUpdateListener;
-import de.vdw.it.hamqtt.Service;
+import de.vdw.it.hamqtt.HomeAssistantMQTTService;
 import de.vdw.it.hamqtt.Settings;
-import de.vdw.it.hamqtt.availability.Availability;
 import de.vdw.it.hamqtt.availability.AvailabilityEnum;
 import de.vdw.it.hamqtt.devices.Device;
 import de.vdw.it.hamqtt.devices.binarySensor.BinarySensor;
@@ -25,7 +24,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @RequiredArgsConstructor
 @Slf4j
-public class MqttService implements Service {
+public class MqttService implements HomeAssistantMQTTService {
     public static final String   OBJECT_ID = "connection";
     @NonNull            Settings settings;
     
@@ -149,6 +148,10 @@ public class MqttService implements Service {
     private void publishMessageWhileNoError(String topic, byte[] message, AtomicInteger counter) {
         if (counter.get() != -1) {
             try {
+                String messageString = new String(message, StandardCharsets.UTF_8);
+                if (messageString.length() > 255) {
+                    log.warn("Message exceeds limit of 255 characters {}", messageString);
+                }
                 this.mqtt.publish(topic, new MqttMessage(message));
                 counter.incrementAndGet();
             } catch (MqttException e) {

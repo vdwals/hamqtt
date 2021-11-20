@@ -1,6 +1,6 @@
 package de.vdw.it.hamqtt.utils;
 
-import de.vdw.it.hamqtt.Service;
+import de.vdw.it.hamqtt.HomeAssistantMQTTService;
 import de.vdw.it.hamqtt.Settings;
 import de.vdw.it.hamqtt.services.MqttService;
 import lombok.experimental.UtilityClass;
@@ -23,13 +23,13 @@ public class ServiceFactory {
      *                       availability status.
      * @return MQTT-Service ready to connect.
      */
-    public Service getMqttService(String mqttHost,
-                                  String mqttPort,
-                                  String mqttUsername,
-                                  char[] mqttPassword,
-                                  String baseTopic,
-                                  String discoveryTopic,
-                                  String sensorName) {
+    public HomeAssistantMQTTService getMqttService(String mqttHost,
+                                                   String mqttPort,
+                                                   String mqttUsername,
+                                                   char[] mqttPassword,
+                                                   String baseTopic,
+                                                   String discoveryTopic,
+                                                   String sensorName) {
         Settings.SettingsBuilder settingsBuilder = Settings.builder().mqttHost(mqttHost);
         if (StringUtils.isNotBlank(baseTopic)) {
             settingsBuilder.baseTopic(baseTopic);
