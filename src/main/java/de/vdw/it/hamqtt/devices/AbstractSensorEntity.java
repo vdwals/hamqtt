@@ -24,6 +24,6 @@ public abstract class AbstractSensorEntity extends AbstractEntity {
     public String getValueTemplate() {
         return Objects.requireNonNullElseGet(this.valueTemplate,
                                              () -> String.format("{{ value_json.%s }}",
-                                                                 this.getJsonObjectId()));
+                                                                 this.getObjectId()));
     }
 }

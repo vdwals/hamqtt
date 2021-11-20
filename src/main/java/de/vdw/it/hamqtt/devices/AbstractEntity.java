@@ -34,15 +34,9 @@ public abstract class AbstractEntity {
   
   @Getter private String payloadNotAvailable;
 
-
   @JsonIgnore
   public abstract String getClassName();
   
-  @JsonIgnore
-  public String getJsonObjectId() {
-    return getObjectId().replaceAll("([a-z])([A-Z]+)","$1_$2").toLowerCase();
-  }
-
   public String getAvailabilityTopic() {
     return getRelativeTopic(TopicGenerator.STATUS);
   }

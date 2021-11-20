@@ -27,7 +27,8 @@ public class ConfigGenerator {
         @SuppressWarnings("unchecked") Map<String, Object> map = JsonUtils.jsonMapper.convertValue(
                 entity,
                 Map.class);
-        map.put("~", this.topicGeneratorService.getFullTopic(baseTopic, entity, nodeId));
+        map.put("~",
+                this.topicGeneratorService.getFullTopic(baseTopic, entity.getClassName(), nodeId));
         
         return JsonUtils.jsonMapper.writeValueAsString(map);
     }
@@ -37,9 +38,9 @@ public class ConfigGenerator {
                      .entrySet()
                      .stream()
                      .map(entry -> {
-                         String topic  = getConfigTopic(discoveryTopic,
-                                                        entry.getKey(),
-                                                        device.getNodeId());
+                         String topic = getConfigTopic(discoveryTopic,
+                                                       entry.getKey(),
+                                                       device.getNodeId());
                          String config = null;
                          try {
                              config = getConfigJson(baseTopic, entry.getKey(), device.getNodeId());

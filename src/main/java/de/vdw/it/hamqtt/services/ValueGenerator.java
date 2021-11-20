@@ -1,7 +1,6 @@
 package de.vdw.it.hamqtt.services;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import de.vdw.it.hamqtt.availability.Availability;
 import de.vdw.it.hamqtt.availability.AvailabilityEnum;
 import de.vdw.it.hamqtt.devices.AbstractEntity;
 import de.vdw.it.hamqtt.devices.Device;
@@ -18,9 +17,6 @@ import java.util.stream.Collectors;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.ObjectUtils;
-import org.apache.commons.lang3.StringUtils;
-import org.javalite.common.JsonHelper;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -28,26 +24,29 @@ public class ValueGenerator {
     private final TopicGenerator topicGenerator;
     
     @SuppressWarnings("unchecked")
-    private void createTopicMap(Device device,
-                                String valueTopic,
-                                Map<String, Object> valueMaps,
-                                AbstractEntity sensor,
-                                Object value) {
+    /**
+     * Add data and status objects to valueMaps associated with their topic.
+     */ private void createTopicMap(String nodeId,
+                                    String valueTopic,
+                                    Map<String, Object> valueMaps,
+                                    String className,
+                                    String key,
+                                    Object value) {
         String fullStateTopic = this.topicGenerator.getFullStateTopic(valueTopic,
-                                                                      sensor,
-                                                                      device.getNodeId());
+                                                                      className,
+                                                                      nodeId);
         
         if (value != null) {
             valueMaps.put(fullStateTopic, AvailabilityEnum.ONLINE);
             
             Map<String, Object> valueMap = new HashMap<>();
             String fullDataTopic = this.topicGenerator.getFullDataTopic(valueTopic,
-                                                                        sensor,
-                                                                        device.getNodeId());
+                                                                        className,
+                                                                        nodeId);
             valueMap = Objects.requireNonNullElse((Map<String, Object>) valueMaps.putIfAbsent(
                     fullDataTopic,
                     valueMap), valueMap);
-            valueMap.put(sensor.getJsonObjectId(), value);
+            valueMap.put(key, value);
             
         } else {
             valueMaps.put(fullStateTopic, AvailabilityEnum.OFFLINE);
@@ -74,7 +73,17 @@ public class ValueGenerator {
     public Map<String, byte[]> getValues(Device device, String valueTopic) {
         Map<String, Object> valueMaps = new HashMap<>();
         device.getEntityMap().forEach((sensor, value) -> {
-            createTopicMap(device, valueTopic, valueMaps, sensor, value);
+            createTopicMap(device.getNodeId(),
+                           valueTopic,
+                           valueMaps,
+                           sensor.getClassName(),
+                           sensor.getObjectId(),
+                           value);
+        });
+        device.getRawValueMap().forEach((className, valueMap) -> {
+            valueMap.forEach((key, value) -> {
+                createTopicMap(device.getNodeId(), valueTopic, valueMaps, className, key, value);
+            });
         });
         
         return valueMaps.entrySet()
