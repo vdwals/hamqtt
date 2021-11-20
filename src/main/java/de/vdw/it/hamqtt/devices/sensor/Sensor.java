@@ -87,9 +87,9 @@ public class Sensor extends AbstractSensorEntity {
     
     String unitOfMeasurement;
     
-    @JsonIgnore
-    @Builder.Default
-    boolean isNative = false;
+    private boolean isNative() {
+        return stateClass != null && stateClass != StateClass.None;
+    }
     
     @Override
     public String getClassName() {
@@ -111,28 +111,28 @@ public class Sensor extends AbstractSensorEntity {
     }
     
     public String getValueTemplate() {
-        if (isNative) {
+        if (isNative()) {
             return null;
         }
         return super.getValueTemplate();
     }
     
     public String getUnitOfMeasurement() {
-        if (isNative) {
+        if (isNative()) {
             return null;
         }
         return unitOfMeasurement;
     }
     
     public String getNativeValueTemplate() {
-        if (isNative) {
+        if (isNative()) {
             return super.getValueTemplate();
         }
         return null;
     }
     
     public String getNativeUnitOfMeasurement() {
-        if (isNative) {
+        if (isNative()) {
             return unitOfMeasurement;
         }
         return null;
@@ -140,7 +140,7 @@ public class Sensor extends AbstractSensorEntity {
     
     private StateClass getStateClass() {
         // Check if combined settings are valid, return None else.
-        if (stateClass != null && stateClass != StateClass.None) {
+        if (isNative()) {
             // Return None state class of device class is none, otherwise this is not compatible
             if (deviceClass == DeviceClass.None) {
                 return StateClass.None;
