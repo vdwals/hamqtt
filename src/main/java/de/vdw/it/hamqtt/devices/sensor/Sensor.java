@@ -2,7 +2,6 @@ package de.vdw.it.hamqtt.devices.sensor;
 
 import static de.vdw.it.hamqtt.devices.Units.*;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import de.vdw.it.hamqtt.devices.AbstractSensorEntity;
 import de.vdw.it.hamqtt.devices.IDeviceClass;
 import de.vdw.it.hamqtt.devices.Units;
@@ -10,12 +9,8 @@ import lombok.*;
 import lombok.experimental.SuperBuilder;
 import lombok.extern.jackson.Jacksonized;
 
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.util.Collections;
-import java.util.Date;
 import java.util.List;
-import java.util.Optional;
 
 @Value
 @SuperBuilder
@@ -23,6 +18,11 @@ import java.util.Optional;
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
 public class Sensor extends AbstractSensorEntity {
+    
+    @Override
+    public String getClassName() {
+        return "sensor";
+    }
     
     @AllArgsConstructor
     public enum DeviceClass implements IDeviceClass {
@@ -82,65 +82,4 @@ public class Sensor extends AbstractSensorEntity {
     StateClass stateClass;
     
     String unitOfMeasurement;
-    
-    private boolean isNative() {
-        return stateClass != null && stateClass != StateClass.None;
-    }
-    
-    @Override
-    public String getClassName() {
-        return "sensor";
-    }
-    
-    public String getLastResetValueTemplate() {
-        if (lastReset != null) {
-            return null;
-        }
-        /*
-         * If statistics class is set, but last_reset and last_reset_value_template is not set,
-         * return Date(0) as default reset value or statistics won't work
-         */
-        if (lastResetValueTemplate == null && stateClass != null && stateClass != StateClass.None) {
-            return "1970-01-01T00:00:00+00:00";
-        }
-        return lastResetValueTemplate;
-    }
-    
-    public String getNativeValueTemplate() {
-        /*if (isNative()) {
-            return super.getValueTemplate();
-        }*/
-        return null;
-    }
-    
-    public String getNativeUnitOfMeasurement() {
-        /*if (isNative()) {
-            return unitOfMeasurement;
-        }*/
-        return null;
-    }
-    
-    private StateClass getStateClass() {
-        // Check if combined settings are valid, return None else.
-        if (isNative()) {
-            // Return None state class of device class is none, otherwise this is not compatible
-            if (deviceClass == DeviceClass.None) {
-                return StateClass.None;
-            }
-            
-            // Check for valid unit, if not, return None
-            if (deviceClass != null) {
-                long matchingUnits = deviceClass.compatibleUnits.stream()
-                                                                .map(Units::getUnit)
-                                                                .filter(unit -> unit.equals(
-                                                                        unitOfMeasurement))
-                                                                .count();
-                if (matchingUnits == 0) {
-                    return StateClass.None;
-                }
-            }
-        }
-        
-        return stateClass;
-    }
 }
