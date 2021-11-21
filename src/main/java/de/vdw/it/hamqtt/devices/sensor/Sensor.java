@@ -27,10 +27,6 @@ public class Sensor extends AbstractSensorEntity {
     @AllArgsConstructor
     public enum DeviceClass implements IDeviceClass {
         /**
-         * Generic on/off. This is the default and doesn't need to be set.
-         */
-        None,
-        /**
          * Percentage of battery that is left.
          */
         battery(PERCENT),
@@ -74,7 +70,7 @@ public class Sensor extends AbstractSensorEntity {
     }
     
     public enum StateClass {
-        None, measurement, total, total_increasing
+        measurement, total, total_increasing
     }
     
     DeviceClass deviceClass;

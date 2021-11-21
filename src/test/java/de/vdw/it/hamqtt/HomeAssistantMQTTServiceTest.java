@@ -12,7 +12,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 @Slf4j
-class ServiceTest {
+class HomeAssistantMQTTServiceTest {
   private String password;
   private String host;
   private String user;
