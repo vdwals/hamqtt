@@ -39,4 +39,6 @@ public interface HomeAssistantMQTTService extends MqttCallback {
     int publishConfigs();
     
     int publishValues();
+    
+    int publishValues(boolean retain);
 }
