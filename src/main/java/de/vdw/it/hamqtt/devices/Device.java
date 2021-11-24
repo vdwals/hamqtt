@@ -54,14 +54,17 @@ public class Device {
   public Optional<AbstractEntity> getEntityByObjectId(String objectId) {
     return entities.stream().filter(entity -> entity.getObjectId().equals(objectId)).findFirst();
   }
-  
+
   @SuppressWarnings("unused")
   public Optional<AbstractEntity> getEntityByUniqueId(String uniqueId) {
     return entities.stream().filter(entity -> entity.getUniqueId().equals(uniqueId)).findFirst();
   }
-  
+
   @SuppressWarnings("unused")
   public String getViaDevice() {
+    if (viaDevice == null) {
+      return null;
+    }
     return viaDevice.getIdentifiers().get(0);
   }
 
