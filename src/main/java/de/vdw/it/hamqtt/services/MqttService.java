@@ -59,7 +59,7 @@ public class MqttService implements HomeAssistantMQTTService {
         BinarySensor.builder()
             .name(this.settings.getSensorName())
             .deviceClass(BinarySensor.DeviceClass.connectivity)
-            .objectId(OBJECT_ID)
+            .objectId("ha-mqtt-server_" + OBJECT_ID)
             .build();
     serverSensor.addEntity(onlineSensor);
 

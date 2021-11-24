@@ -39,10 +39,12 @@ public class ConfigGenerator {
         .filter(entity -> !(entity instanceof RawEntity))
         .map(
             entity -> {
-              String topic = getConfigTopic(discoveryTopic, entity, device.getNodeId());
+              String topic =
+                  getConfigTopic(discoveryTopic, entity, device.getNodeId(), entity.getObjectId());
 
               try {
                 String config = getConfigJson(baseTopic, entity, device.getNodeId());
+                log.debug("Config generated: {} = {}", topic, config);
                 return new AbstractMap.SimpleEntry<>(topic, config);
               } catch (JsonProcessingException e) {
                 log.error(e.getMessage(), e);
@@ -54,8 +56,9 @@ public class ConfigGenerator {
         .collect(Collectors.toMap(Entry::getKey, Entry::getValue));
   }
 
-  private String getConfigTopic(String discoveryTopic, AbstractEntity entity, String idPath) {
+  private String getConfigTopic(
+      String discoveryTopic, AbstractEntity entity, String nodeId, String objectId) {
     return TopicGenerator.buildTopic(
-        List.of(discoveryTopic, entity.getClassName().toString(), idPath, CONFIG_TOPIC));
+        List.of(discoveryTopic, entity.getClassName().toString(), nodeId, objectId, CONFIG_TOPIC));
   }
 }
