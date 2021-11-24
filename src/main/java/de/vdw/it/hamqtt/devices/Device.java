@@ -1,45 +1,74 @@
 package de.vdw.it.hamqtt.devices;
 
-import java.util.HashMap;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Builder;
+import lombok.Singular;
+import lombok.Value;
+
+import java.util.LinkedList;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
-import lombok.*;
-
+@Builder
 @Value
-@RequiredArgsConstructor
 public class Device {
-    private final String nodeId;
-    
-    private final DeviceInformation deviceInformation;
-    
-    public Device(String nodeId) {
-        this.nodeId            = nodeId;
-        this.deviceInformation = null;
-    }
-    
-    private final Map<AbstractEntity, Object> entityMap = new HashMap<>();
-    
-    private final Map<String, Map<String, Object>> rawValueMap = new HashMap<>();
-    
-    public void addEntity(AbstractEntity sensorDto) {
-        this.entityMap.put(sensorDto, "");
-    }
-    
-    public void updateValue(String objectId, Object value) {
-        this.entityMap.keySet()
-                      .stream()
-                      .filter(sensor -> sensor.getObjectId().equals(objectId))
-                      .findFirst()
-                      .ifPresent(sensor -> {
-                          this.entityMap.put(sensor, value);
-                      });
-    }
-    
-    public void updateRawValue(String className, String key, Object value) {
-        if (!rawValueMap.containsKey(className)) {
-            rawValueMap.put(className, new HashMap<>());
-        }
-        
-        rawValueMap.get(className).put(key, value);
-    }
+  @Singular
+  @JsonProperty("cns")
+  List<String> connections;
+
+  @Singular
+  @JsonProperty("ids")
+  List<String> identifiers;
+
+  @JsonProperty("cu")
+  String configurationUrl;
+
+  @JsonProperty("mf")
+  String manufacturer;
+
+  @JsonProperty("mdl")
+  String model;
+
+  @JsonProperty("sa")
+  String suggestedArea;
+
+  String name;
+
+  @JsonProperty("sw")
+  String swVersion;
+
+  @JsonIgnore List<AbstractEntity> entities = new LinkedList<>();
+
+  @JsonIgnore String nodeId;
+
+  @JsonIgnore Device viaDevice;
+
+  public void addEntity(AbstractEntity entity) {
+    entities.add(entity);
+    entity.setDevice(this);
+  }
+
+  public Optional<AbstractEntity> getEntityByObjectId(String objectId) {
+    return entities.stream().filter(entity -> entity.getObjectId().equals(objectId)).findFirst();
+  }
+  
+  @SuppressWarnings("unused")
+  public Optional<AbstractEntity> getEntityByUniqueId(String uniqueId) {
+    return entities.stream().filter(entity -> entity.getUniqueId().equals(uniqueId)).findFirst();
+  }
+  
+  @SuppressWarnings("unused")
+  public String getViaDevice() {
+    return viaDevice.getIdentifiers().get(0);
+  }
+
+  @JsonIgnore
+  public Map<String, Object> getEntityValues() {
+    return getEntities().stream()
+        .filter(entity -> entity.getValue() != null)
+        .collect(Collectors.toMap(AbstractEntity::getObjectId, AbstractEntity::getValue));
+  }
 }
