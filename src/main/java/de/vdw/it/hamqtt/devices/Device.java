@@ -3,6 +3,7 @@ package de.vdw.it.hamqtt.devices;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
+import lombok.NonNull;
 import lombok.Singular;
 import lombok.Value;
 
@@ -42,7 +43,7 @@ public class Device {
 
   @JsonIgnore List<AbstractEntity> entities = new LinkedList<>();
 
-  @JsonIgnore String nodeId;
+  @JsonIgnore @NonNull String nodeId;
 
   @JsonIgnore Device viaDevice;
 

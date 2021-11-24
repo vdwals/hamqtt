@@ -77,7 +77,7 @@ public class ValueGenerator {
         .forEach(
             entity ->
                 createTopicMap(
-                    topicGenerator.getIdPath(device, entity),
+                    device.getNodeId(),
                     valueTopic,
                     valueMaps,
                     entity.getClassName(),

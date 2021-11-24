@@ -39,11 +39,10 @@ public class ConfigGenerator {
         .filter(entity -> !(entity instanceof RawEntity))
         .map(
             entity -> {
-              String idPath = topicGeneratorService.getIdPath(device, entity);
-              String topic = getConfigTopic(discoveryTopic, entity, idPath);
+              String topic = getConfigTopic(discoveryTopic, entity, device.getNodeId());
 
               try {
-                String config = getConfigJson(baseTopic, entity, idPath);
+                String config = getConfigJson(baseTopic, entity, device.getNodeId());
                 return new AbstractMap.SimpleEntry<>(topic, config);
               } catch (JsonProcessingException e) {
                 log.error(e.getMessage(), e);

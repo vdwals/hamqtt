@@ -41,12 +41,4 @@ public class TopicGenerator {
   public String getFullTopic(String valueTopic, String className, String nodeId) {
     return buildTopic(List.of(valueTopic, NODES_TOPIC, className, nodeId));
   }
-
-  public String getIdPath(Device device, AbstractEntity entity) {
-    if (entity.getUniqueId() != null) {
-      return entity.getObjectId();
-    } else {
-      return TopicGenerator.buildTopic(device.getNodeId(), entity.getObjectId());
-    }
-  }
 }

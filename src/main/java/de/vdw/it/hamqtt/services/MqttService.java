@@ -30,7 +30,7 @@ public class MqttService implements HomeAssistantMQTTService {
   final ConfigGenerator configGenerator = new ConfigGenerator(this.topicGenerator);
 
   final List<IMqttUpdateListener> listener = new ArrayList<>();
-  
+
   MqttClient mqtt;
 
   String configTopic;
@@ -46,14 +46,15 @@ public class MqttService implements HomeAssistantMQTTService {
   public void addDevices(Collection<Device> devices) {
     this.devices.addAll(devices);
   }
-  
+
   @SuppressWarnings("unused")
   public void addListener(IMqttUpdateListener mqttUpdateListener) {
     this.listener.add(mqttUpdateListener);
   }
 
   private void buildServerSensor() {
-    Device serverSensor = Device.builder().name("HA-MQTT-Server").swVersion("3.0.0").build();
+    Device serverSensor =
+        Device.builder().name("HA-MQTT-Server").swVersion("3.0.0").nodeId("ha-mqtt-server").build();
     BinarySensor onlineSensor =
         BinarySensor.builder()
             .name(this.settings.getSensorName())
@@ -76,7 +77,7 @@ public class MqttService implements HomeAssistantMQTTService {
 
   public void connect() {
     buildServerSensor();
-  
+
     MqttConnectOptions options = new MqttConnectOptions();
 
     if (StringUtils.isNotBlank(this.settings.getMqttUsername())
@@ -133,11 +134,13 @@ public class MqttService implements HomeAssistantMQTTService {
   public int publishConfigs() {
     AtomicInteger counter = new AtomicInteger();
     this.devices.forEach(
-        device -> this.configGenerator
-            .getConfigs(device, this.settings.getDiscoveryTopic(), this.settings.getBaseTopic())
-            .forEach(
-                (topic, configJson) -> publishMessageWhileNoError(
-                    topic, configJson.getBytes(StandardCharsets.UTF_8), counter, true)));
+        device ->
+            this.configGenerator
+                .getConfigs(device, this.settings.getDiscoveryTopic(), this.settings.getBaseTopic())
+                .forEach(
+                    (topic, configJson) ->
+                        publishMessageWhileNoError(
+                            topic, configJson.getBytes(StandardCharsets.UTF_8), counter, true)));
 
     return counter.get();
   }
@@ -162,21 +165,22 @@ public class MqttService implements HomeAssistantMQTTService {
   public int publishValues() {
     AtomicInteger counter = new AtomicInteger();
     this.devices.forEach(
-        device -> this.valueGenerator
-            .getValues(device, this.settings.getBaseTopic())
-            .forEach(
-                (topic, json) -> publishMessageWhileNoError(topic, json, counter, false)));
+        device ->
+            this.valueGenerator
+                .getValues(device, this.settings.getBaseTopic())
+                .forEach((topic, json) -> publishMessageWhileNoError(topic, json, counter, false)));
     return counter.get();
   }
-  
+
   @SuppressWarnings("unused")
   public int publishValues(boolean retain) {
     AtomicInteger counter = new AtomicInteger();
     this.devices.forEach(
-        device -> this.valueGenerator
-            .getValues(device, this.settings.getBaseTopic())
-            .forEach(
-                (topic, json) -> publishMessageWhileNoError(topic, json, counter, retain)));
+        device ->
+            this.valueGenerator
+                .getValues(device, this.settings.getBaseTopic())
+                .forEach(
+                    (topic, json) -> publishMessageWhileNoError(topic, json, counter, retain)));
     return counter.get();
   }
 }

@@ -22,7 +22,7 @@ public abstract class AbstractEntity {
 
   String uniqueId;
 
-  @Setter Device device;
+  @ToString.Exclude @Setter Device device;
 
   String icon;
 
