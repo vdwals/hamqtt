@@ -3,6 +3,7 @@ package de.vdw.it.hamqtt.devices;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+@SuppressWarnings("unused")
 @AllArgsConstructor
 public enum Units {
     PERCENT("%"),

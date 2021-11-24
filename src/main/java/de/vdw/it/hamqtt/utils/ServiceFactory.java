@@ -16,8 +16,8 @@ public class ServiceFactory {
      * @param mqttPort       Port of MQTT Broker Host
      * @param mqttUsername   Username for MQTT Broker authentication
      * @param mqttPassword   Password for MQTT Broker authentication
-     * @param baseTopic      Default topic where the Device values will be published
-     * @param discoveryTopic Topic where the Device configuration is published and is looked up by
+     * @param baseTopic      Default topic where the EntityGroup values will be published
+     * @param discoveryTopic Topic where the EntityGroup configuration is published and is looked up by
      *                       home assistant
      * @param sensorName     Name of your Sensor connecting with this service to check the
      *                       availability status.

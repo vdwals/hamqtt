@@ -1,14 +1,15 @@
 package de.vdw.it.hamqtt;
 
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import picocli.CommandLine;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.util.List;
 
 @Slf4j
 class AppTest {
@@ -38,37 +39,36 @@ class AppTest {
     CommandLine cmd = new CommandLine(app);
 
     // black box testing
-    int exitCode =
-        cmd.execute(
-            "-d",
-            "unit_test",
-            "-b",
-            "test_topic",
-            "-h",
-            this.host,
-            "-u",
-            this.user,
-            "-pw",
-            this.password,
-            "-n",
-            "test-temperature",
-            "-no",
-            "test_node",
-            "-id",
-            "test_temp",
-            "-t",
-            "Sensor",
-            "unit_of_measurement=C",
-            "-no",
-            "test_node",
-            "-id",
-            "test_temp_2",
-            "-t",
-            "Sensor",
-            "unit_of_measurement=C",
-            "-v",
-            "test_temp_2=31",
-            "-v",
-            "test_temp=13");
+    cmd.execute(
+        "-d",
+        "unit_test",
+        "-b",
+        "test_topic",
+        "-h",
+        this.host,
+        "-u",
+        this.user,
+        "-pw",
+        this.password,
+        "-n",
+        "test-temperature",
+        "-no",
+        "test_node",
+        "-id",
+        "test_temp",
+        "-t",
+        "Sensor",
+        "unit_of_measurement=C",
+        "-no",
+        "test_node",
+        "-id",
+        "test_temp_2",
+        "-t",
+        "Sensor",
+        "unit_of_measurement=C",
+        "-v",
+        "test_temp_2=31",
+        "-v",
+        "test_temp=13");
   }
 }

@@ -1,11 +1,13 @@
 package de.vdw.it.hamqtt.services;
 
 import de.vdw.it.hamqtt.devices.AbstractEntity;
+import de.vdw.it.hamqtt.devices.Device;
+import org.apache.commons.lang3.ObjectUtils;
+import org.javalite.common.Util;
+
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
-import org.apache.commons.lang3.ObjectUtils;
-import org.javalite.common.Util;
 
 public class TopicGenerator {
   public static final String STATUS = "status";
@@ -17,6 +19,10 @@ public class TopicGenerator {
   public static final String COMMAND_TOPIC = "set";
 
   public static final String DELIMITER = "/";
+
+  public static String buildTopic(String... topics) {
+    return buildTopic(Arrays.asList(topics));
+  }
 
   public static String buildTopic(List<Object> topics) {
     List<Object> filteredList =

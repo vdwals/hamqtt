@@ -3,10 +3,9 @@ package de.vdw.it.hamqtt.availability;
 import lombok.Builder;
 import lombok.NonNull;
 import lombok.Value;
-import lombok.extern.jackson.Jacksonized;
 
+@SuppressWarnings("unused")
 @Builder
-@Jacksonized
 @Value
 public class Availability {
 

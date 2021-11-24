@@ -1,15 +1,14 @@
 package de.vdw.it.hamqtt;
 
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.util.List;
-
-import de.vdw.it.hamqtt.utils.ServiceFactory;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.util.List;
 
 @Slf4j
 class HomeAssistantMQTTServiceTest {
@@ -35,13 +34,12 @@ class HomeAssistantMQTTServiceTest {
       return;
     }
 
-    Settings s =
-        Settings.builder()
-            .sensorName("java-sensor-bridge")
-            .mqttHost(this.host)
-            .mqttUsername(this.user)
-            .mqttPassword(this.password.toCharArray())
-            .discoveryTopic("unit_test")
-            .build();
+    Settings.builder()
+        .sensorName("java-sensor-bridge")
+        .mqttHost(this.host)
+        .mqttUsername(this.user)
+        .mqttPassword(this.password.toCharArray())
+        .discoveryTopic("unit_test")
+        .build();
   }
 }
