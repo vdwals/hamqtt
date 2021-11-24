@@ -4,7 +4,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>de.vdw.it</groupId>
     <artifactId>ha-mqtt-lib</artifactId>
-    <version>3.0.0</version>
+    <version>3.1.0</version>
     <name>Home Assistant MQTT Autodiscovery lib</name>
     <description>Library to connect your data to home assistant via an mqtt server in the format of the home assistant
         mqtt autodiscovery service

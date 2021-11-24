@@ -16,6 +16,7 @@ import org.eclipse.paho.client.mqttv3.*;
 
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 @FieldDefaults(level = AccessLevel.PRIVATE)
@@ -30,6 +31,8 @@ public class MqttService implements HomeAssistantMQTTService {
   final ConfigGenerator configGenerator = new ConfigGenerator(this.topicGenerator);
 
   final List<IMqttUpdateListener> listener = new ArrayList<>();
+
+  final MqttConnectOptions options = new MqttConnectOptions();
 
   MqttClient mqtt;
 
@@ -78,8 +81,6 @@ public class MqttService implements HomeAssistantMQTTService {
   public void connect() {
     buildServerSensor();
 
-    MqttConnectOptions options = new MqttConnectOptions();
-
     if (StringUtils.isNotBlank(this.settings.getMqttUsername())
         && this.settings.getMqttPassword().length > 0) {
       options.setUserName(this.settings.getMqttUsername());
@@ -95,7 +96,7 @@ public class MqttService implements HomeAssistantMQTTService {
               this.settings.getSensorName());
       this.mqtt.setCallback(this);
 
-      this.mqtt.connect(options);
+      reconnect();
 
       publishConfigs();
       publishValues();
@@ -103,6 +104,23 @@ public class MqttService implements HomeAssistantMQTTService {
       listener.forEach(IMqttUpdateListener::connected);
     } catch (MqttException e) {
       log.error(e.getMessage(), e);
+    }
+  }
+
+  private void reconnect() {
+    try {
+      this.mqtt.connect(options);
+    } catch (MqttException e) {
+      log.error("Reconnection failed:", e);
+      new Timer()
+          .schedule(
+              new TimerTask() {
+                @Override
+                public void run() {
+                  reconnect();
+                }
+              },
+              TimeUnit.SECONDS.toMillis(30));
     }
   }
 
@@ -158,6 +176,7 @@ public class MqttService implements HomeAssistantMQTTService {
       } catch (MqttException e) {
         log.error(e.getMessage(), e);
         counter.set(-1);
+        reconnect();
       }
     }
   }

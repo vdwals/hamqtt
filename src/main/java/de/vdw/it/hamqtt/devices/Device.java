@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
 public class Device {
   @Singular
   @JsonProperty("cns")
-  List<String> connections;
+  List<List<String>> connections;
 
   @Singular
   @JsonProperty("ids")
