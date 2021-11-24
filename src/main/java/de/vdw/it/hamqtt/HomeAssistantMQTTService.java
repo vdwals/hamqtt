@@ -8,9 +8,9 @@ import java.util.Collection;
 public interface HomeAssistantMQTTService extends MqttCallback {
   @SuppressWarnings("unused")
   void addDevice(Device device);
-
-  void addDevices(Collection<Device> devices);
   
+  void addCommandListener(ICommandListener commandListener);
+
   @SuppressWarnings("unused")
   void addListener(IMqttUpdateListener mqttUpdateListener);
 

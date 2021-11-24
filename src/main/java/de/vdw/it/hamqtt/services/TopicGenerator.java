@@ -30,15 +30,15 @@ public class TopicGenerator {
     return Util.join(filteredList, DELIMITER);
   }
 
-  public String getFullDataTopic(String valueTopic, String className, String nodeId) {
-    return buildTopic(List.of(getFullTopic(valueTopic, className, nodeId), DATA_TOPIC));
+  public String getFullDataTopic(String baseTopic, String className, String nodeId) {
+    return buildTopic(List.of(getFullTopic(baseTopic, className, nodeId), DATA_TOPIC));
   }
 
-  public String getFullStateTopic(String valueTopic, String className, String nodeId) {
-    return buildTopic(List.of(getFullTopic(valueTopic, className, nodeId), STATUS));
+  public String getFullStateTopic(String baseTopic, String className, String nodeId) {
+    return buildTopic(List.of(getFullTopic(baseTopic, className, nodeId), STATUS));
   }
 
-  public String getFullTopic(String valueTopic, String className, String nodeId) {
-    return buildTopic(List.of(valueTopic, NODES_TOPIC, className, nodeId));
+  public String getFullTopic(String baseTopic, String className, String nodeId) {
+    return buildTopic(List.of(baseTopic, NODES_TOPIC, className, nodeId));
   }
 }

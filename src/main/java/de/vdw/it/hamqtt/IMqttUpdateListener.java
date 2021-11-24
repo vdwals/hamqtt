@@ -4,11 +4,11 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
 
 public interface IMqttUpdateListener {
 
-    void connected();
+  void connected();
 
-    void connectionLost();
+  void connectionLost();
 
-    void disconnected();
+  void disconnected();
 
-    void received(String topic, MqttMessage message);
+  void received(String topic, MqttMessage message);
 }

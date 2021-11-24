@@ -1,11 +1,15 @@
 package de.vdw.it.hamqtt.services;
 
+import de.vdw.it.hamqtt.ICommandListener;
 import de.vdw.it.hamqtt.HomeAssistantMQTTService;
 import de.vdw.it.hamqtt.IMqttUpdateListener;
 import de.vdw.it.hamqtt.Settings;
 import de.vdw.it.hamqtt.availability.AvailabilityEnum;
+import de.vdw.it.hamqtt.devices.AbstractEntity;
 import de.vdw.it.hamqtt.devices.Device;
+import de.vdw.it.hamqtt.devices.EntityClass;
 import de.vdw.it.hamqtt.devices.binarySensor.BinarySensor;
+import de.vdw.it.hamqtt.devices.switches.Switch;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -18,11 +22,13 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @RequiredArgsConstructor
 @Slf4j
-public class MqttService implements HomeAssistantMQTTService {
+public class MqttService implements HomeAssistantMQTTService, IMqttMessageListener {
   public static final String OBJECT_ID = "connection";
   @NonNull Settings settings;
 
@@ -30,7 +36,9 @@ public class MqttService implements HomeAssistantMQTTService {
   final ValueGenerator valueGenerator = new ValueGenerator(this.topicGenerator);
   final ConfigGenerator configGenerator = new ConfigGenerator(this.topicGenerator);
 
-  final List<IMqttUpdateListener> listener = new ArrayList<>();
+  final List<IMqttUpdateListener> listener = new LinkedList<>();
+
+  final List<ICommandListener> commandListeners = new LinkedList<>();
 
   final MqttConnectOptions options = new MqttConnectOptions();
 
@@ -44,10 +52,31 @@ public class MqttService implements HomeAssistantMQTTService {
   @SuppressWarnings("unused")
   public void addDevice(Device device) {
     this.devices.add(device);
+    device.getEntities().stream()
+        .filter(entity -> entity.getClassName() == EntityClass.SWITCH)
+        .map(entity -> (Switch) entity)
+        .map(
+            switchEntity ->
+                TopicGenerator.buildTopic(
+                    List.of(
+                        topicGenerator.getFullTopic(
+                            settings.getBaseTopic(),
+                            switchEntity.getClassName().toString(),
+                            device.getNodeId()),
+                        switchEntity.getObjectId(),
+                        TopicGenerator.COMMAND_TOPIC)))
+        .forEach(
+            commandTopic -> {
+              try {
+                mqtt.subscribe(commandTopic, this);
+              } catch (MqttException e) {
+                log.error("Could not subscribe to topic: " + commandTopic, e);
+              }
+            });
   }
 
-  public void addDevices(Collection<Device> devices) {
-    this.devices.addAll(devices);
+  public void addCommandListener(ICommandListener commandListener) {
+    commandListeners.add(commandListener);
   }
 
   @SuppressWarnings("unused")
@@ -147,6 +176,35 @@ public class MqttService implements HomeAssistantMQTTService {
   @Override
   public void messageArrived(String topic, MqttMessage message) {
     listener.forEach(listener -> listener.received(topic, message));
+
+    // Reduce device to entities
+    Map<ICommandListener, List<AbstractEntity>> entityMap =
+        commandListeners.stream()
+            .collect(
+                Collectors.toMap(
+                    cl -> cl,
+                    cl ->
+                        cl.getDevices().stream()
+                            .flatMap(device -> device.getEntities().stream())
+                            .filter(entity -> entity.getClassName() == EntityClass.SWITCH)
+                            .collect(Collectors.toList())));
+
+    // Switch assignment from listener -> Device -> Entity -> topic to topic -> Listener
+    Map<String, ICommandListener> topicsMap =
+        entityMap.entrySet().stream()
+            .filter(entry -> !entry.getValue().isEmpty())
+            .flatMap(
+                entry ->
+                    // Filter entities by command topics
+                    entry.getValue().stream()
+                        .map(entity -> (Switch) entity)
+                        .map(Switch::getCommandTopic)
+                        .map(
+                            commandTopic ->
+                                new AbstractMap.SimpleEntry<>(commandTopic, entry.getKey())))
+            .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+
+    if (topicsMap.containsKey(topic)) topicsMap.get(topic).received(topic, message.getPayload());
   }
 
   public int publishConfigs() {

@@ -11,21 +11,18 @@ import lombok.extern.jackson.Jacksonized;
 
 @Value
 @SuperBuilder
-@Jacksonized
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
 public class Switch extends AbstractEntity {
-    Boolean optimistic, enabledByDefault, retain;
-    
-    String payloadOn, payloadOff, stateOn, stateOff;
-    
-    @Override
-    public EntityClass getClassName() {
-        return EntityClass.SWITCH;
-    }
-    
-    @SuppressWarnings("unused")
-    public String getCommandTopic() {
-        return getRelativeTopic(TopicGenerator.COMMAND_TOPIC);
-    }
+  Boolean optimistic, enabledByDefault, retain;
+  String payloadOn, payloadOff, stateOn, stateOff;
+
+  @Override
+  public EntityClass getClassName() {
+    return EntityClass.SWITCH;
+  }
+
+  public String getCommandTopic() {
+    return getRelativeTopic(TopicGenerator.buildTopic(getObjectId(), TopicGenerator.COMMAND_TOPIC));
+  }
 }
