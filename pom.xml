@@ -20,15 +20,15 @@
     <properties>
         <java.version>11</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <jackson.version>2.12.4</jackson.version>
-        <slf4j.version>1.7.31</slf4j.version>
+        <jackson.version>2.13.0</jackson.version>
+        <slf4j.version>1.7.32</slf4j.version>
         <javalite.version>3.0-j11</javalite.version>
-        <lombok.version>1.18.20</lombok.version>
-        <junit.version>5.7.2</junit.version>
+        <lombok.version>1.18.22</lombok.version>
+        <junit.version>5.8.1</junit.version>
         <commons-text.version>1.9</commons-text.version>
         <commons-collections4.version>4.4</commons-collections4.version>
         <commons-lang3.version>3.12.0</commons-lang3.version>
-        <picocli.version>4.6.1</picocli.version>
+        <picocli.version>4.6.2</picocli.version>
         <mqttv3.version>1.2.5</mqttv3.version>
     </properties>
     <dependencies>
