@@ -15,6 +15,7 @@ import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.eclipse.paho.client.mqttv3.*;
 
@@ -68,6 +69,7 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
         .forEach(
             commandTopic -> {
               try {
+                log.info("Subscribung to topic {} for device {}", commandTopic, device);
                 mqtt.subscribe(commandTopic, this);
               } catch (MqttException e) {
                 log.error("Could not subscribe to topic: " + commandTopic, e);
@@ -84,31 +86,7 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
     this.listener.add(mqttUpdateListener);
   }
 
-  private void buildServerSensor() {
-    Device serverSensor =
-        Device.builder().name("HA-MQTT-Server").swVersion("3.0.0").nodeId("ha-mqtt-server").build();
-    BinarySensor onlineSensor =
-        BinarySensor.builder()
-            .name(this.settings.getSensorName())
-            .deviceClass(BinarySensor.DeviceClass.connectivity)
-            .objectId("ha-mqtt-server_" + OBJECT_ID)
-            .build();
-    serverSensor.addEntity(onlineSensor);
-
-    Map<String, String> configs =
-        this.configGenerator.getConfigs(
-            serverSensor, this.settings.getDiscoveryTopic(), this.settings.getBaseTopic());
-    this.configTopic = configs.keySet().stream().findFirst().get();
-    this.configMessage = configs.get(this.configTopic);
-
-    this.devices.add(serverSensor);
-    onlineSensor.setValue(AvailabilityEnum.ONLINE);
-
-    log.info(String.format("Sensor generated: %s", serverSensor));
-  }
-
   public void connect() {
-    buildServerSensor();
 
     if (StringUtils.isNotBlank(this.settings.getMqttUsername())
         && this.settings.getMqttPassword().length > 0) {
@@ -175,6 +153,8 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
 
   @Override
   public void messageArrived(String topic, MqttMessage message) {
+    byte[] payload = message.getPayload();
+    log.debug("MQTT Message received: {} = {}", topic, new String(payload));
     listener.forEach(listener -> listener.received(topic, message));
 
     // Reduce device to entities
@@ -190,21 +170,32 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
                             .collect(Collectors.toList())));
 
     // Switch assignment from listener -> Device -> Entity -> topic to topic -> Listener
-    Map<String, ICommandListener> topicsMap =
-        entityMap.entrySet().stream()
-            .filter(entry -> !entry.getValue().isEmpty())
-            .flatMap(
-                entry ->
-                    // Filter entities by command topics
-                    entry.getValue().stream()
-                        .map(entity -> (Switch) entity)
-                        .map(Switch::getCommandTopic)
-                        .map(
-                            commandTopic ->
-                                new AbstractMap.SimpleEntry<>(commandTopic, entry.getKey())))
-            .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+    Map<String, List<ICommandListener>> topicsMap = new HashMap<>();
+    entityMap.entrySet().stream()
+        .filter(entry -> !entry.getValue().isEmpty())
+        .flatMap(
+            entry ->
+                // Filter entities by command topics
+                entry.getValue().stream()
+                    .map(entity -> (Switch) entity)
+                    .map(Switch::getCommandTopic)
+                    .map(
+                        commandTopic ->
+                            new AbstractMap.SimpleEntry<>(commandTopic, entry.getKey())))
+        .forEach(
+            entry -> {
+              if (!topicsMap.containsKey(entry.getKey()))
+                topicsMap.put(entry.getKey(), new LinkedList<>());
 
-    if (topicsMap.containsKey(topic)) topicsMap.get(topic).received(topic, message.getPayload());
+              topicsMap.get(entry.getKey()).add(entry.getValue());
+            });
+
+    CollectionUtils.emptyIfNull(topicsMap.get(topic))
+        .forEach(
+            listener -> {
+              log.debug("Publish message to listener {}", listener);
+              listener.received(topic, payload);
+            });
   }
 
   public int publishConfigs() {
