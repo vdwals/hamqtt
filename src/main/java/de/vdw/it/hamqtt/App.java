@@ -150,7 +150,7 @@ public class App implements Callable<Integer> {
           }
         });
 
-    s.addDevices(idDeviceMap.values());
+    idDeviceMap.values().forEach(s::addDevice);
 
     int configsPublished = s.publishConfigs();
 
