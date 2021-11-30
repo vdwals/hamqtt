@@ -46,6 +46,9 @@ public class Device {
   @JsonIgnore @NonNull String nodeId;
 
   @JsonIgnore Device viaDevice;
+  
+  @JsonIgnore
+  boolean useServerAvailability;
 
   public void addEntity(AbstractEntity entity) {
     entities.add(entity);

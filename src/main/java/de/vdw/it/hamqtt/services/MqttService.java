@@ -30,7 +30,6 @@ import java.util.stream.Stream;
 @RequiredArgsConstructor
 @Slf4j
 public class MqttService implements HomeAssistantMQTTService, IMqttMessageListener {
-  public static final String OBJECT_ID = "connection";
   @NonNull Settings settings;
 
   final TopicGenerator topicGenerator = new TopicGenerator();
@@ -44,9 +43,6 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
   final MqttConnectOptions options = new MqttConnectOptions();
 
   MqttClient mqtt;
-
-  String configTopic;
-  String configMessage;
 
   final List<Device> devices = new LinkedList<>();
 
@@ -92,7 +88,6 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
         && this.settings.getMqttPassword().length > 0) {
       options.setUserName(this.settings.getMqttUsername());
       options.setPassword(this.settings.getMqttPassword());
-      options.setWill(this.configTopic, this.configMessage.getBytes(), 0, false);
     }
 
     try {
@@ -129,6 +124,28 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
               },
               TimeUnit.SECONDS.toMillis(30));
     }
+  }
+  
+  // TODO Introduce complete unavailable topic by setting last will and testament and overwrite availability topic in all configs.
+  private void buildServerSensor() {
+    Device serverSensor =
+            Device.builder().name("HA-MQTT-Server").swVersion("3.0.0").nodeId("ha-mqtt-server").build();
+    BinarySensor onlineSensor =
+            BinarySensor.builder()
+                        .name(this.settings.getSensorName())
+                        .deviceClass(BinarySensor.DeviceClass.connectivity)
+                        .objectId("ha-mqtt-server_" + OBJECT_ID)
+                        .build();
+    serverSensor.addEntity(onlineSensor);
+    
+    Map<String, String> configs =
+            this.configGenerator.getConfigs(
+                    serverSensor, this.settings.getDiscoveryTopic(), this.settings.getBaseTopic());
+        
+    this.devices.add(serverSensor);
+    onlineSensor.setValue(AvailabilityEnum.ONLINE);
+    
+    log.info(String.format("Sensor generated: %s", serverSensor));
   }
 
   @Override
