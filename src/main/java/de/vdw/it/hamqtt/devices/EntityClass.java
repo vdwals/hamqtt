@@ -9,7 +9,6 @@ public enum EntityClass {
     SENSOR("sensor"),
     SWITCH("switch");
     
-    @Getter
     private String className;
     
     public String toString() {

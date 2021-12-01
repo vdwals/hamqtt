@@ -2,15 +2,14 @@ package de.vdw.it.hamqtt.devices;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import de.vdw.it.hamqtt.availability.Availability;
+import de.vdw.it.hamqtt.availability.AvailabilityEnum;
 import lombok.Builder;
 import lombok.NonNull;
 import lombok.Singular;
 import lombok.Value;
 
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Builder
@@ -47,9 +46,20 @@ public class Device {
 
   @JsonIgnore Device viaDevice;
 
+  @Singular @JsonIgnore @Builder.Default Set<Availability> defaultAvailabilities = new HashSet<>();
+
+  public void addAvailability(Availability availability) {
+    this.defaultAvailabilities.add(availability);
+
+    entities.forEach(entity -> entity.addAvailability(availability));
+  }
+
   public void addEntity(AbstractEntity entity) {
     entities.add(entity);
+
+    // Set device and availability to attached entity
     entity.setDevice(this);
+    defaultAvailabilities.forEach(entity::addAvailability);
   }
 
   public Optional<AbstractEntity> getEntityByObjectId(String objectId) {

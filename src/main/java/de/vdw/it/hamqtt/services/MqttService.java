@@ -4,6 +4,7 @@ import de.vdw.it.hamqtt.ICommandListener;
 import de.vdw.it.hamqtt.HomeAssistantMQTTService;
 import de.vdw.it.hamqtt.IMqttUpdateListener;
 import de.vdw.it.hamqtt.Settings;
+import de.vdw.it.hamqtt.availability.Availability;
 import de.vdw.it.hamqtt.availability.AvailabilityEnum;
 import de.vdw.it.hamqtt.devices.AbstractEntity;
 import de.vdw.it.hamqtt.devices.Device;
@@ -43,8 +44,8 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
 
   MqttClient mqtt;
 
-  String availabilityTopic;
-  
+  Availability serverAvailability;
+
   final List<Device> devices = new LinkedList<>();
 
   public void addDevice(Device device) {
@@ -88,7 +89,8 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
         && this.settings.getMqttPassword().length > 0) {
       options.setUserName(this.settings.getMqttUsername());
       options.setPassword(this.settings.getMqttPassword());
-      options.setWill(this.availabilityTopic, AvailabilityEnum.OFFLINE.toBytes(), 0, true);
+      options.setWill(
+          this.serverAvailability.getTopic(), AvailabilityEnum.OFFLINE.toBytes(), 0, true);
     }
 
     try {
@@ -128,26 +130,32 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
   }
 
   private void buildServerSensor() {
-    Device serverDevice = Device.builder()
-                                .name("HA-MQTT-Server")
-                                .swVersion("3.1.0")
-                                .nodeId("ha-mqtt-server")
-                                .build();
+    String nodeId = "ha-mqtt-server";
+    String availabilityTopic =
+        this.topicGenerator.getFullAvailabilityTopic(
+            this.settings.getBaseTopic(), EntityClass.BINARY_SENSOR.toString(), nodeId);
+
+    serverAvailability = Availability.builder().topic(availabilityTopic).build();
+
+    Device serverDevice =
+        Device.builder()
+            .name("HA-MQTT-Server")
+            .swVersion("3.1.0")
+            .nodeId(nodeId)
+            .defaultAvailability(serverAvailability)
+            .build();
+
     BinarySensor onlineSensor =
         BinarySensor.builder()
             .name(this.settings.getSensorName())
             .deviceClass(BinarySensor.DeviceClass.connectivity)
             .objectId("ha-mqtt-server_" + this.settings.getSensorName())
             .build();
+    
     serverDevice.addEntity(onlineSensor);
 
-    availabilityTopic =
-        this.valueGenerator.getValues(serverDevice, this.settings.getBaseTopic()).keySet().stream()
-                           .findFirst()
-                           .get();
-
     this.devices.add(serverDevice);
-    onlineSensor.setValue(AvailabilityEnum.ONLINE);
+    onlineSensor.setValue(BinarySensor.Payload.ON.toString());
 
     log.info(String.format("Sensor generated: %s", serverDevice));
   }

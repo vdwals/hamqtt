@@ -21,7 +21,6 @@ import static de.vdw.it.hamqtt.devices.Units.*;
 @ToString(callSuper = true)
 public class Sensor extends AbstractSensorEntity {
 
-  @SuppressWarnings("unused")
   @AllArgsConstructor
   public enum DeviceClass implements IDeviceClass {
     /** Percentage of battery that is left. */
@@ -65,7 +64,6 @@ public class Sensor extends AbstractSensorEntity {
     }
   }
   
-  @SuppressWarnings("unused")
   public enum StateClass {
     measurement,
     total,
@@ -83,16 +81,4 @@ public class Sensor extends AbstractSensorEntity {
   String jsonAttributeTemplate;
 
   String jsonAttributeTopic;
-
-  @SuppressWarnings("unused")
-  public String getJsonAttributeTemplate() {
-    return JsonUtils.toJsonAttributeTemplate(jsonAttributeTemplate);
-  }
-  
-  @SuppressWarnings("unused")
-  public String getJsonAttributeTopic() {
-    if (jsonAttributeTemplate != null && jsonAttributeTopic == null) return getStateTopic();
-
-    return jsonAttributeTopic;
-  }
 }

@@ -1,6 +1,7 @@
 package de.vdw.it.hamqtt.services;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import de.vdw.it.hamqtt.EnumValue;
 import de.vdw.it.hamqtt.availability.AvailabilityEnum;
 import de.vdw.it.hamqtt.devices.Device;
 import de.vdw.it.hamqtt.devices.EntityClass;
@@ -31,7 +32,7 @@ public class ValueGenerator {
       EntityClass className,
       Map<String, Object> valueMap) {
     String fullStateTopic =
-        this.topicGenerator.getFullStateTopic(valueTopic, className.toString(), pathId);
+        this.topicGenerator.getFullAvailabilityTopic(valueTopic, className.toString(), pathId);
 
     if (valueMap != null && !valueMap.isEmpty()) {
       valueMaps.put(fullStateTopic, AvailabilityEnum.ONLINE);
@@ -57,7 +58,7 @@ public class ValueGenerator {
   private SimpleEntry<String, byte[]> createValueEntry(Entry<String, Object> entry) {
     try {
       String value;
-      if (entry.getValue() instanceof AvailabilityEnum) {
+      if (entry.getValue() instanceof EnumValue) {
         value = ((AvailabilityEnum) entry.getValue()).toString();
       } else {
         value = JsonUtils.jsonMapper.writeValueAsString(entry.getValue());

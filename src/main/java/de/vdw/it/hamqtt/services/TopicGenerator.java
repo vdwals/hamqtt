@@ -32,7 +32,7 @@ public class TopicGenerator {
     return buildTopic(List.of(getFullTopic(baseTopic, className, nodeId), DATA_TOPIC));
   }
 
-  public String getFullStateTopic(String baseTopic, String className, String nodeId) {
+  public String getFullAvailabilityTopic(String baseTopic, String className, String nodeId) {
     return buildTopic(List.of(getFullTopic(baseTopic, className, nodeId), STATUS));
   }
 
