@@ -43,12 +43,10 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
 
   MqttClient mqtt;
 
-  String configTopic;
-  byte[] configMessage;
-
+  String availabilityTopic;
+  
   final List<Device> devices = new LinkedList<>();
 
-  @SuppressWarnings("unused")
   public void addDevice(Device device) {
     this.devices.add(device);
     device.getEntities().stream()
@@ -90,7 +88,7 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
         && this.settings.getMqttPassword().length > 0) {
       options.setUserName(this.settings.getMqttUsername());
       options.setPassword(this.settings.getMqttPassword());
-      options.setWill(this.configTopic, this.configMessage, 0, true);
+      options.setWill(this.availabilityTopic, AvailabilityEnum.OFFLINE.toBytes(), 0, true);
     }
 
     try {
@@ -129,29 +127,29 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
     }
   }
 
-  // TODO Introduce complete unavailable topic by setting last will and testament and overwrite
-  // availability topic in all configs.
   private void buildServerSensor() {
-    Device serverSensor =
-        Device.builder().name("HA-MQTT-Server").swVersion("3.0.0").nodeId("ha-mqtt-server").build();
+    Device serverDevice = Device.builder()
+                                .name("HA-MQTT-Server")
+                                .swVersion("3.1.0")
+                                .nodeId("ha-mqtt-server")
+                                .build();
     BinarySensor onlineSensor =
         BinarySensor.builder()
             .name(this.settings.getSensorName())
             .deviceClass(BinarySensor.DeviceClass.connectivity)
             .objectId("ha-mqtt-server_" + this.settings.getSensorName())
             .build();
-    serverSensor.addEntity(onlineSensor);
+    serverDevice.addEntity(onlineSensor);
 
-    Map<String, byte[]> configs =
-        this.configGenerator.getConfigs(
-            serverSensor, this.settings.getDiscoveryTopic(), this.settings.getBaseTopic());
-    this.configTopic = configs.keySet().stream().findFirst().get();
-    this.configMessage = configs.get(this.configTopic);
+    availabilityTopic =
+        this.valueGenerator.getValues(serverDevice, this.settings.getBaseTopic()).keySet().stream()
+                           .findFirst()
+                           .get();
 
-    this.devices.add(serverSensor);
+    this.devices.add(serverDevice);
     onlineSensor.setValue(AvailabilityEnum.ONLINE);
 
-    log.info(String.format("Sensor generated: %s", serverSensor));
+    log.info(String.format("Sensor generated: %s", serverDevice));
   }
 
   @Override

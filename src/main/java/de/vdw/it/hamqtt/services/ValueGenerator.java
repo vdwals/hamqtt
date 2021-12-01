@@ -58,7 +58,7 @@ public class ValueGenerator {
     try {
       String value;
       if (entry.getValue() instanceof AvailabilityEnum) {
-        value = ((AvailabilityEnum) entry.getValue()).name().toLowerCase();
+        value = ((AvailabilityEnum) entry.getValue()).toString();
       } else {
         value = JsonUtils.jsonMapper.writeValueAsString(entry.getValue());
       }
