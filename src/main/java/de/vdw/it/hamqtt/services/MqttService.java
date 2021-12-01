@@ -40,7 +40,6 @@ public class MqttService implements HomeAssistantMQTTService {
 
   final List<Device> devices = new LinkedList<>();
 
-  @SuppressWarnings("unused")
   public void addDevice(Device device) {
     this.devices.add(device);
   }
@@ -49,7 +48,6 @@ public class MqttService implements HomeAssistantMQTTService {
     this.devices.addAll(devices);
   }
 
-  @SuppressWarnings("unused")
   public void addListener(IMqttUpdateListener mqttUpdateListener) {
     this.listener.add(mqttUpdateListener);
   }
@@ -74,7 +72,7 @@ public class MqttService implements HomeAssistantMQTTService {
     this.devices.add(serverSensor);
     onlineSensor.setValue(AvailabilityEnum.ONLINE);
 
-    log.info(String.format("Sensor generated: %s", serverSensor));
+    log.debug(String.format("Sensor generated: %s", serverSensor));
   }
 
   public void connect() {
@@ -97,6 +95,7 @@ public class MqttService implements HomeAssistantMQTTService {
               this.settings.getSensorName());
       this.mqtt.setCallback(this);
 
+      log.debug("Connecting");
       this.mqtt.connect(options);
 
       publishConfigs();
@@ -110,6 +109,7 @@ public class MqttService implements HomeAssistantMQTTService {
 
   @Override
   public void connectionLost(Throwable cause) {
+    log.info("Connection lost", cause);
     listener.forEach(IMqttUpdateListener::connectionLost);
   }
 
@@ -123,6 +123,7 @@ public class MqttService implements HomeAssistantMQTTService {
     try {
       this.mqtt.disconnect();
       listener.forEach(IMqttUpdateListener::disconnected);
+      log.info("Disconnected");
     } catch (MqttException e) {
       log.error(e.getMessage(), e);
     }
@@ -134,6 +135,8 @@ public class MqttService implements HomeAssistantMQTTService {
   }
 
   public void publishConfigs() {
+    log.debug("Publishing configs of {} devices.", devices.size());
+    
     Map<String, Set<byte[]>> messages =
         this.devices.stream()
             .map(
@@ -152,6 +155,10 @@ public class MqttService implements HomeAssistantMQTTService {
 
   @Synchronized
   private void publishMessageWhileNoError(Map<String, Set<byte[]>> messages, boolean retain) {
+    log.debug("Publishing {} messages to {} topics.", messages.values().size(), messages.size());
+
+    AtomicInteger counter = new AtomicInteger();
+
     messages.forEach(
         (topic, messageSet) -> {
           messageSet.forEach(
@@ -162,7 +169,11 @@ public class MqttService implements HomeAssistantMQTTService {
                 }
 
                 try {
+
+                  log.debug("Publishing message {}", counter.get());
                   this.mqtt.publish(topic, message, 0, retain);
+                  log.debug("Message published: {}", counter.getAndIncrement());
+
                 } catch (MqttException e) {
                   log.error(e.getMessage(), e);
                 }
@@ -175,6 +186,8 @@ public class MqttService implements HomeAssistantMQTTService {
   }
 
   public void publishValues(boolean retain) {
+    log.debug("Publishing values of {} devices.", devices.size());
+    
     Map<String, Set<byte[]>> messages =
         this.devices.stream()
             .map(device -> this.valueGenerator.getValues(device, this.settings.getBaseTopic()))
