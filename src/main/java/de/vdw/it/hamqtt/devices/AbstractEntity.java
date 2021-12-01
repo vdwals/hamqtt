@@ -1,6 +1,7 @@
 package de.vdw.it.hamqtt.devices;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import de.vdw.it.hamqtt.availability.Availability;
 import de.vdw.it.hamqtt.services.TopicGenerator;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -33,6 +34,8 @@ public abstract class AbstractEntity {
   String payloadNotAvailable;
 
   EntityCategory entityCategory;
+  
+  Availability availability;
 
   @JsonIgnore @Setter Object value;
 

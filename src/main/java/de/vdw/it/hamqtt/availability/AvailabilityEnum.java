@@ -1,12 +1,19 @@
 package de.vdw.it.hamqtt.availability;
 
 import lombok.AllArgsConstructor;
-import lombok.Getter;
+
+import java.nio.charset.StandardCharsets;
 
 @AllArgsConstructor
 public enum AvailabilityEnum {
-    ONLINE("online"),
-    OFFLINE("offline");
-    
-    @Getter private final String value;
+  ONLINE,
+  OFFLINE;
+
+  public String toString() {
+    return name().toLowerCase();
+  }
+
+  public byte[] toBytes() {
+    return toString().getBytes(StandardCharsets.UTF_8);
+  }
 }
