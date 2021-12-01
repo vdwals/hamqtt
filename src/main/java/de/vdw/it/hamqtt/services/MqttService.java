@@ -23,7 +23,6 @@ import org.eclipse.paho.client.mqttv3.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 @FieldDefaults(level = AccessLevel.PRIVATE)
@@ -68,7 +67,7 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
         .forEach(
             commandTopic -> {
               try {
-                log.info("Subscribung to topic {} for device {}", commandTopic, device);
+                log.info("Subscribing to topic {} for device {}", commandTopic, device);
                 mqtt.subscribe(commandTopic, this);
               } catch (MqttException e) {
                 log.error("Could not subscribe to topic: " + commandTopic, e);
@@ -84,30 +83,8 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
     this.listener.add(mqttUpdateListener);
   }
 
-  private void buildServerSensor() {
-    Device serverSensor =
-        Device.builder().name("HA-MQTT-Server").swVersion("3.0.0").nodeId("ha-mqtt-server").build();
-    BinarySensor onlineSensor =
-        BinarySensor.builder()
-            .name(this.settings.getSensorName())
-            .deviceClass(BinarySensor.DeviceClass.connectivity)
-            .objectId("ha-mqtt-server_" + OBJECT_ID)
-            .build();
-    serverSensor.addEntity(onlineSensor);
-
-    Map<String, byte[]> configs =
-        this.configGenerator.getConfigs(
-            serverSensor, this.settings.getDiscoveryTopic(), this.settings.getBaseTopic());
-    this.configTopic = configs.keySet().stream().findFirst().get();
-    this.configMessage = configs.get(this.configTopic);
-
-    this.devices.add(serverSensor);
-    onlineSensor.setValue(AvailabilityEnum.ONLINE);
-
-    log.info(String.format("Sensor generated: %s", serverSensor));
-  }
-
   public void connect() {
+    buildServerSensor();
 
     if (StringUtils.isNotBlank(this.settings.getMqttUsername())
         && this.settings.getMqttPassword().length > 0) {
@@ -151,26 +128,29 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
               TimeUnit.SECONDS.toMillis(30));
     }
   }
-  
-  // TODO Introduce complete unavailable topic by setting last will and testament and overwrite availability topic in all configs.
+
+  // TODO Introduce complete unavailable topic by setting last will and testament and overwrite
+  // availability topic in all configs.
   private void buildServerSensor() {
     Device serverSensor =
-            Device.builder().name("HA-MQTT-Server").swVersion("3.0.0").nodeId("ha-mqtt-server").build();
+        Device.builder().name("HA-MQTT-Server").swVersion("3.0.0").nodeId("ha-mqtt-server").build();
     BinarySensor onlineSensor =
-            BinarySensor.builder()
-                        .name(this.settings.getSensorName())
-                        .deviceClass(BinarySensor.DeviceClass.connectivity)
-                        .objectId("ha-mqtt-server_" + OBJECT_ID)
-                        .build();
+        BinarySensor.builder()
+            .name(this.settings.getSensorName())
+            .deviceClass(BinarySensor.DeviceClass.connectivity)
+            .objectId("ha-mqtt-server_" + this.settings.getSensorName())
+            .build();
     serverSensor.addEntity(onlineSensor);
-    
-    Map<String, String> configs =
-            this.configGenerator.getConfigs(
-                    serverSensor, this.settings.getDiscoveryTopic(), this.settings.getBaseTopic());
-        
+
+    Map<String, byte[]> configs =
+        this.configGenerator.getConfigs(
+            serverSensor, this.settings.getDiscoveryTopic(), this.settings.getBaseTopic());
+    this.configTopic = configs.keySet().stream().findFirst().get();
+    this.configMessage = configs.get(this.configTopic);
+
     this.devices.add(serverSensor);
     onlineSensor.setValue(AvailabilityEnum.ONLINE);
-    
+
     log.info(String.format("Sensor generated: %s", serverSensor));
   }
 
@@ -261,21 +241,20 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
   @Synchronized
   private void publishMessageWhileNoError(Map<String, Set<byte[]>> messages, boolean retain) {
     messages.forEach(
-        (topic, messageSet) -> {
-          messageSet.forEach(
-              message -> {
-                String messageString = new String(message, StandardCharsets.UTF_8);
-                if (messageString.length() > 255) {
-                  log.warn("Message exceeds limit of 255 characters {}", message);
-                }
+        (topic, messageSet) ->
+            messageSet.forEach(
+                message -> {
+                  String messageString = new String(message, StandardCharsets.UTF_8);
+                  if (messageString.length() > 255) {
+                    log.warn("Message exceeds limit of 255 characters {}", message);
+                  }
 
-                try {
-                  this.mqtt.publish(topic, message, 0, retain);
-                } catch (MqttException e) {
-                  log.error(e.getMessage(), e);
-                }
-              });
-        });
+                  try {
+                    this.mqtt.publish(topic, message, 0, retain);
+                  } catch (MqttException e) {
+                    log.error(e.getMessage(), e);
+                  }
+                }));
   }
 
   public void publishValues() {

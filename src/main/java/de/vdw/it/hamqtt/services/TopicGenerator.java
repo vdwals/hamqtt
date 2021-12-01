@@ -1,7 +1,5 @@
 package de.vdw.it.hamqtt.services;
 
-import de.vdw.it.hamqtt.devices.AbstractEntity;
-import de.vdw.it.hamqtt.devices.Device;
 import org.apache.commons.lang3.ObjectUtils;
 import org.javalite.common.Util;
 
