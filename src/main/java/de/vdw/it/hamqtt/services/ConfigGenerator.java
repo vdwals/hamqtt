@@ -8,6 +8,7 @@ import de.vdw.it.hamqtt.utils.JsonUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import java.nio.charset.StandardCharsets;
 import java.util.AbstractMap;
 import java.util.List;
 import java.util.Map;
@@ -34,7 +35,7 @@ public class ConfigGenerator {
     return JsonUtils.jsonMapper.writeValueAsString(map);
   }
 
-  public Map<String, String> getConfigs(Device device, String discoveryTopic, String baseTopic) {
+  public Map<String, byte[]> getConfigs(Device device, String discoveryTopic, String baseTopic) {
     return device.getEntities().stream()
         .filter(entity -> !(entity instanceof RawEntity))
         .map(
@@ -44,8 +45,10 @@ public class ConfigGenerator {
 
               try {
                 String config = getConfigJson(baseTopic, entity, device.getNodeId());
+
                 log.debug("Config generated: {} = {}", topic, config);
-                return new AbstractMap.SimpleEntry<>(topic, config);
+                return new AbstractMap.SimpleEntry<>(
+                    topic, config.getBytes(StandardCharsets.UTF_8));
               } catch (JsonProcessingException e) {
                 log.error(e.getMessage(), e);
               }

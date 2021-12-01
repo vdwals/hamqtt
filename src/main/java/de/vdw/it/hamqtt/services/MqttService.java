@@ -13,6 +13,7 @@ import de.vdw.it.hamqtt.devices.switches.Switch;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import lombok.Synchronized;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
@@ -24,7 +25,6 @@ import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @RequiredArgsConstructor
@@ -43,6 +43,9 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
   final MqttConnectOptions options = new MqttConnectOptions();
 
   MqttClient mqtt;
+
+  String configTopic;
+  byte[] configMessage;
 
   final List<Device> devices = new LinkedList<>();
 
@@ -77,9 +80,31 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
     commandListeners.add(commandListener);
   }
 
-  @SuppressWarnings("unused")
   public void addListener(IMqttUpdateListener mqttUpdateListener) {
     this.listener.add(mqttUpdateListener);
+  }
+
+  private void buildServerSensor() {
+    Device serverSensor =
+        Device.builder().name("HA-MQTT-Server").swVersion("3.0.0").nodeId("ha-mqtt-server").build();
+    BinarySensor onlineSensor =
+        BinarySensor.builder()
+            .name(this.settings.getSensorName())
+            .deviceClass(BinarySensor.DeviceClass.connectivity)
+            .objectId("ha-mqtt-server_" + OBJECT_ID)
+            .build();
+    serverSensor.addEntity(onlineSensor);
+
+    Map<String, byte[]> configs =
+        this.configGenerator.getConfigs(
+            serverSensor, this.settings.getDiscoveryTopic(), this.settings.getBaseTopic());
+    this.configTopic = configs.keySet().stream().findFirst().get();
+    this.configMessage = configs.get(this.configTopic);
+
+    this.devices.add(serverSensor);
+    onlineSensor.setValue(AvailabilityEnum.ONLINE);
+
+    log.info(String.format("Sensor generated: %s", serverSensor));
   }
 
   public void connect() {
@@ -88,6 +113,7 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
         && this.settings.getMqttPassword().length > 0) {
       options.setUserName(this.settings.getMqttUsername());
       options.setPassword(this.settings.getMqttPassword());
+      options.setWill(this.configTopic, this.configMessage, 0, true);
     }
 
     try {
@@ -215,57 +241,58 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
             });
   }
 
-  public int publishConfigs() {
-    AtomicInteger counter = new AtomicInteger();
-    this.devices.forEach(
-        device ->
-            this.configGenerator
-                .getConfigs(device, this.settings.getDiscoveryTopic(), this.settings.getBaseTopic())
-                .forEach(
-                    (topic, configJson) ->
-                        publishMessageWhileNoError(
-                            topic, configJson.getBytes(StandardCharsets.UTF_8), counter, true)));
+  public void publishConfigs() {
+    Map<String, Set<byte[]>> messages =
+        this.devices.stream()
+            .map(
+                device ->
+                    this.configGenerator.getConfigs(
+                        device, this.settings.getDiscoveryTopic(), this.settings.getBaseTopic()))
+            .map(Map::entrySet)
+            .flatMap(Set::stream)
+            .collect(
+                Collectors.groupingBy(
+                    Map.Entry::getKey,
+                    Collectors.mapping(Map.Entry::getValue, Collectors.toSet())));
 
-    return counter.get();
+    publishMessageWhileNoError(messages, true);
   }
 
-  private void publishMessageWhileNoError(
-      String topic, byte[] message, AtomicInteger counter, boolean retain) {
-    if (counter.get() != -1) {
-      try {
-        String messageString = new String(message, StandardCharsets.UTF_8);
-        if (messageString.length() > 255) {
-          log.warn("Message exceeds limit of 255 characters {}", messageString);
-        }
-        this.mqtt.publish(topic, message, 0, retain);
-        counter.incrementAndGet();
-      } catch (MqttException e) {
-        log.error(e.getMessage(), e);
-        counter.set(-1);
-        reconnect();
-      }
-    }
+  @Synchronized
+  private void publishMessageWhileNoError(Map<String, Set<byte[]>> messages, boolean retain) {
+    messages.forEach(
+        (topic, messageSet) -> {
+          messageSet.forEach(
+              message -> {
+                String messageString = new String(message, StandardCharsets.UTF_8);
+                if (messageString.length() > 255) {
+                  log.warn("Message exceeds limit of 255 characters {}", message);
+                }
+
+                try {
+                  this.mqtt.publish(topic, message, 0, retain);
+                } catch (MqttException e) {
+                  log.error(e.getMessage(), e);
+                }
+              });
+        });
   }
 
-  public int publishValues() {
-    AtomicInteger counter = new AtomicInteger();
-    this.devices.forEach(
-        device ->
-            this.valueGenerator
-                .getValues(device, this.settings.getBaseTopic())
-                .forEach((topic, json) -> publishMessageWhileNoError(topic, json, counter, false)));
-    return counter.get();
+  public void publishValues() {
+    publishValues(false);
   }
 
-  @SuppressWarnings("unused")
-  public int publishValues(boolean retain) {
-    AtomicInteger counter = new AtomicInteger();
-    this.devices.forEach(
-        device ->
-            this.valueGenerator
-                .getValues(device, this.settings.getBaseTopic())
-                .forEach(
-                    (topic, json) -> publishMessageWhileNoError(topic, json, counter, retain)));
-    return counter.get();
+  public void publishValues(boolean retain) {
+    Map<String, Set<byte[]>> messages =
+        this.devices.stream()
+            .map(device -> this.valueGenerator.getValues(device, this.settings.getBaseTopic()))
+            .map(Map::entrySet)
+            .flatMap(Set::stream)
+            .collect(
+                Collectors.groupingBy(
+                    Map.Entry::getKey,
+                    Collectors.mapping(Map.Entry::getValue, Collectors.toSet())));
+
+    publishMessageWhileNoError(messages, retain);
   }
 }
