@@ -46,7 +46,9 @@ public class Device {
 
   @JsonIgnore Device viaDevice;
 
-  @Singular @JsonIgnore @Builder.Default Set<Availability> defaultAvailabilities = new HashSet<>();
+  @Singular
+  @JsonIgnore
+  Set<Availability> defaultAvailabilities;
 
   public void addAvailability(Availability availability) {
     this.defaultAvailabilities.add(availability);

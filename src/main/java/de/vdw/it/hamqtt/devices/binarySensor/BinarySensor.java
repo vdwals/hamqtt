@@ -67,8 +67,6 @@ public class BinarySensor extends AbstractSensorEntity {
 
   String payloadOn;
 
-  Integer expireAfter;
-
   @Override
   public EntityClass getClassName() {
     return EntityClass.BINARY_SENSOR;
