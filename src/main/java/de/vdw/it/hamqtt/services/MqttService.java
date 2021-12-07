@@ -217,6 +217,8 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
                               this.configGenerator.getFullTopic(
                                   this.settings.getBaseTopic(), sSwitch);
                           String commandTopic = sSwitch.getCommandTopic();
+                          commandTopic =
+                              StringUtils.remove(commandTopic, AbstractEntity.RELATIVE_TOPIC);
 
                           return TopicGenerator.buildTopic(fullTopic, commandTopic);
                         })
@@ -265,23 +267,24 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
     AtomicInteger counter = new AtomicInteger();
 
     messages.forEach(
-        (topic, messageSet) -> messageSet.forEach(
-            message -> {
-              String messageString = new String(message, StandardCharsets.UTF_8);
-              if (messageString.length() > 255) {
-                log.warn("Message exceeds limit of 255 characters {}", messageString);
-              }
+        (topic, messageSet) ->
+            messageSet.forEach(
+                message -> {
+                  String messageString = new String(message, StandardCharsets.UTF_8);
+                  if (messageString.length() > 255) {
+                    log.warn("Message exceeds limit of 255 characters {}", messageString);
+                  }
 
-              try {
+                  try {
 
-                log.debug("Publishing message {}", counter.get());
-                this.mqtt.publish(topic, message, 0, retain);
-                log.debug("Message published: {}", counter.getAndIncrement());
+                    log.debug("Publishing message {}", counter.get());
+                    this.mqtt.publish(topic, message, 0, retain);
+                    log.debug("Message published: {}", counter.getAndIncrement());
 
-              } catch (MqttException e) {
-                log.error(e.getMessage(), e);
-              }
-            }));
+                  } catch (MqttException e) {
+                    log.error(e.getMessage(), e);
+                  }
+                }));
   }
 
   public void publishValues() {

@@ -23,7 +23,7 @@ import java.util.Map;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @Getter
 public abstract class AbstractEntity {
-  static final String RELATIVE_TOPIC = "~";
+  public static final String RELATIVE_TOPIC = "~";
   static final String ATTRIBUTE = "attribute";
 
   @NonNull String objectId;
@@ -132,7 +132,7 @@ public abstract class AbstractEntity {
   }
 
   protected String getRelativeTopic(String topic) {
-    return TopicGenerator.buildTopic(List.of(RELATIVE_TOPIC, topic));
+    return TopicGenerator.buildTopic(RELATIVE_TOPIC, topic);
   }
 
   public String getStateTopic() {
