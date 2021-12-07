@@ -4,10 +4,8 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import de.vdw.it.hamqtt.availability.Availability;
 import de.vdw.it.hamqtt.availability.AvailabilityEnum;
-import lombok.Builder;
-import lombok.NonNull;
-import lombok.Singular;
-import lombok.Value;
+import lombok.*;
+import org.apache.commons.lang3.builder.HashCodeExclude;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -40,15 +38,13 @@ public class Device {
   @JsonProperty("sw")
   String swVersion;
 
-  @JsonIgnore List<AbstractEntity> entities = new LinkedList<>();
+  @JsonIgnore @HashCodeExclude List<AbstractEntity> entities = new LinkedList<>();
 
   @JsonIgnore @NonNull String nodeId;
 
-  @JsonIgnore Device viaDevice;
+  @JsonIgnore @HashCodeExclude @ToString.Exclude Device viaDevice;
 
-  @Singular
-  @JsonIgnore
-  Set<Availability> defaultAvailabilities;
+  @Singular @JsonIgnore Set<Availability> defaultAvailabilities;
 
   public void addAvailability(Availability availability) {
     this.defaultAvailabilities.add(availability);
@@ -68,12 +64,10 @@ public class Device {
     return entities.stream().filter(entity -> entity.getObjectId().equals(objectId)).findFirst();
   }
 
-  @SuppressWarnings("unused")
   public Optional<AbstractEntity> getEntityByUniqueId(String uniqueId) {
     return entities.stream().filter(entity -> entity.getUniqueId().equals(uniqueId)).findFirst();
   }
 
-  @SuppressWarnings("unused")
   public String getViaDevice() {
     if (viaDevice == null) {
       return null;

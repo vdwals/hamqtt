@@ -11,6 +11,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.experimental.SuperBuilder;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.builder.HashCodeExclude;
 
 import java.util.HashSet;
 import java.util.LinkedList;
@@ -33,7 +34,7 @@ public abstract class AbstractEntity {
 
   String uniqueId;
 
-  @ToString.Exclude @Setter Device device;
+  @ToString.Exclude @HashCodeExclude @Setter Device device;
 
   String icon;
 
@@ -51,11 +52,11 @@ public abstract class AbstractEntity {
 
   String availabilityTopic;
 
-  @JsonIgnore @Setter Object value;
+  @JsonIgnore @HashCodeExclude @Setter Object value;
 
-  @JsonIgnore @Setter AvailabilityEnum availabilityStatus;
-  
-  @JsonIgnore Map<String, Object> attributes;
+  @JsonIgnore @HashCodeExclude @Setter AvailabilityEnum availabilityStatus;
+
+  @JsonIgnore @HashCodeExclude Map<String, Object> attributes;
 
   String jsonAttributeTemplate;
 

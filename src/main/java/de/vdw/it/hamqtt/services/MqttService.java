@@ -262,7 +262,7 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
               message -> {
                 String messageString = new String(message, StandardCharsets.UTF_8);
                 if (messageString.length() > 255) {
-                  log.warn("Message exceeds limit of 255 characters {}", message);
+                  log.warn("Message exceeds limit of 255 characters {}", messageString);
                 }
 
                 try {
