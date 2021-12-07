@@ -38,11 +38,11 @@ public class Device {
   @JsonProperty("sw")
   String swVersion;
 
-  @JsonIgnore @HashCodeExclude List<AbstractEntity> entities = new LinkedList<>();
+  @JsonIgnore @EqualsAndHashCode.Exclude List<AbstractEntity> entities = new LinkedList<>();
 
   @JsonIgnore @NonNull String nodeId;
 
-  @JsonIgnore @HashCodeExclude @ToString.Exclude Device viaDevice;
+  @JsonIgnore @EqualsAndHashCode.Exclude @ToString.Exclude Device viaDevice;
 
   @Singular @JsonIgnore Set<Availability> defaultAvailabilities;
 

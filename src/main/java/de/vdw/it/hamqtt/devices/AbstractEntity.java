@@ -34,7 +34,7 @@ public abstract class AbstractEntity {
 
   String uniqueId;
 
-  @ToString.Exclude @HashCodeExclude @Setter Device device;
+  @ToString.Exclude @EqualsAndHashCode.Exclude @Setter Device device;
 
   String icon;
 
@@ -52,11 +52,11 @@ public abstract class AbstractEntity {
 
   String availabilityTopic;
 
-  @JsonIgnore @HashCodeExclude @Setter Object value;
+  @JsonIgnore @EqualsAndHashCode.Exclude @Setter Object value;
 
-  @JsonIgnore @HashCodeExclude @Setter AvailabilityEnum availabilityStatus;
+  @JsonIgnore @EqualsAndHashCode.Exclude @Setter AvailabilityEnum availabilityStatus;
 
-  @JsonIgnore @HashCodeExclude Map<String, Object> attributes;
+  @JsonIgnore @EqualsAndHashCode.Exclude Map<String, Object> attributes;
 
   String jsonAttributeTemplate;
 
