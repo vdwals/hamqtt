@@ -77,8 +77,4 @@ public class Sensor extends AbstractSensorEntity {
   StateClass stateClass;
 
   String unitOfMeasurement;
-
-  String jsonAttributeTemplate;
-
-  String jsonAttributeTopic;
 }

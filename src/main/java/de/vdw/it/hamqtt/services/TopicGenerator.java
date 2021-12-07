@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class TopicGenerator {
-  public static final String STATUS = "status";
+  public static final String STATUS_TOPIC = "status";
 
   private static final String NODES_TOPIC = "nodes";
 
@@ -33,7 +33,7 @@ public class TopicGenerator {
   }
 
   public String getFullAvailabilityTopic(String baseTopic, String className, String nodeId) {
-    return buildTopic(List.of(getFullTopic(baseTopic, className, nodeId), STATUS));
+    return buildTopic(List.of(getFullTopic(baseTopic, className, nodeId), STATUS_TOPIC));
   }
 
   public String getFullTopic(String baseTopic, String className, String nodeId) {
