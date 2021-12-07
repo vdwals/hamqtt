@@ -23,14 +23,16 @@ public class ConfigGenerator {
 
   private final TopicGenerator topicGeneratorService;
 
-  private String getConfigJson(String baseTopic, AbstractEntity entity, String pathId)
+  public String getFullTopic(String baseTopic, AbstractEntity entity) {
+    return this.topicGeneratorService.getFullTopic(
+        baseTopic, entity.getClassName().toString(), entity.getDevice().getNodeId());
+  }
+
+  private String getConfigJson(String baseTopic, AbstractEntity entity)
       throws JsonProcessingException {
     @SuppressWarnings("unchecked")
     Map<String, Object> map = JsonUtils.jsonMapper.convertValue(entity, Map.class);
-    map.put(
-        "~",
-        this.topicGeneratorService.getFullTopic(
-            baseTopic, entity.getClassName().toString(), pathId));
+    map.put("~", getFullTopic(baseTopic, entity));
 
     return JsonUtils.jsonMapper.writeValueAsString(map);
   }
@@ -44,7 +46,7 @@ public class ConfigGenerator {
                   getConfigTopic(discoveryTopic, entity, device.getNodeId(), entity.getObjectId());
 
               try {
-                String config = getConfigJson(baseTopic, entity, device.getNodeId());
+                String config = getConfigJson(baseTopic, entity);
 
                 log.debug("Config generated: {} = {}", topic, config);
                 return new AbstractMap.SimpleEntry<>(

@@ -11,10 +11,8 @@ import lombok.experimental.FieldDefaults;
 import lombok.experimental.SuperBuilder;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.builder.HashCodeExclude;
 
 import java.util.HashSet;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
 import java.util.Map;
@@ -106,7 +104,7 @@ public abstract class AbstractEntity {
    * Add availability to entity. {@linkplain
    * "https://www.home-assistant.io/integrations/sensor.mqtt/#availability"}
    *
-   * @param availability
+   * @param availability Availability to add
    */
   public void addAvailability(Availability availability) {
     if (this.availability == null) this.availability = new HashSet<>();

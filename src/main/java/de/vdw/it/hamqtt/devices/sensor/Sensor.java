@@ -3,7 +3,6 @@ package de.vdw.it.hamqtt.devices.sensor;
 import de.vdw.it.hamqtt.devices.AbstractSensorEntity;
 import de.vdw.it.hamqtt.devices.IDeviceClass;
 import de.vdw.it.hamqtt.devices.Units;
-import de.vdw.it.hamqtt.utils.JsonUtils;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;

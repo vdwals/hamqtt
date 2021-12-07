@@ -24,7 +24,7 @@ public class ValueGenerator {
   private final TopicGenerator topicGenerator;
 
   @SuppressWarnings("unchecked")
-  /** Add data and status objects to valueMaps associated with their topic. */
+  /* Add data and status objects to valueMaps associated with their topic. */
   private void createTopicMap(
       String pathId,
       String valueTopic,

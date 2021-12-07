@@ -122,22 +122,14 @@ public class App implements Callable<Integer> {
         entity -> {
           AbstractEntity entityDto = null;
           switch (entity.type) {
-            case "Binary_Sensor":
-              entityDto =
-                  JsonUtils.jsonMapper.convertValue(entity.getAttributes(), BinarySensor.class);
-              break;
-            case "Sensor":
-              entityDto =
-                  JsonUtils.jsonMapper.convertValue(
-                      entity.getAttributes(), de.vdw.it.hamqtt.devices.sensor.Sensor.class);
-              break;
-            case "Switch":
-              entityDto =
-                  JsonUtils.jsonMapper.convertValue(
-                      entity.getAttributes(), de.vdw.it.hamqtt.devices.switches.Switch.class);
-              break;
-            default:
-              break;
+            case "Binary_Sensor" -> entityDto = JsonUtils.jsonMapper.convertValue(entity.getAttributes(),
+                                                                                  BinarySensor.class);
+            case "Sensor" -> entityDto = JsonUtils.jsonMapper.convertValue(entity.getAttributes(),
+                                                                           de.vdw.it.hamqtt.devices.sensor.Sensor.class);
+            case "Switch" -> entityDto = JsonUtils.jsonMapper.convertValue(entity.getAttributes(),
+                                                                           de.vdw.it.hamqtt.devices.switches.Switch.class);
+            default -> {
+            }
           }
 
           if (entityDto != null) {

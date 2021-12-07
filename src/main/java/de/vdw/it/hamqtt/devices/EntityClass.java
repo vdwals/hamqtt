@@ -1,7 +1,6 @@
 package de.vdw.it.hamqtt.devices;
 
 import lombok.AllArgsConstructor;
-import lombok.Getter;
 
 @AllArgsConstructor
 public enum EntityClass {

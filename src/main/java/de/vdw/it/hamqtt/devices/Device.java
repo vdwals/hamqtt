@@ -3,9 +3,7 @@ package de.vdw.it.hamqtt.devices;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import de.vdw.it.hamqtt.availability.Availability;
-import de.vdw.it.hamqtt.availability.AvailabilityEnum;
 import lombok.*;
-import org.apache.commons.lang3.builder.HashCodeExclude;
 
 import java.util.*;
 import java.util.stream.Collectors;

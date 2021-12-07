@@ -153,7 +153,7 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
             .deviceClass(BinarySensor.DeviceClass.connectivity)
             .objectId("ha-mqtt-server_" + this.settings.getSensorName())
             .build();
-    
+
     serverDevice.addEntity(onlineSensor);
 
     this.devices.add(serverDevice);
@@ -211,7 +211,15 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
                 // Filter entities by command topics
                 entry.getValue().stream()
                     .map(entity -> (Switch) entity)
-                    .map(Switch::getCommandTopic)
+                    .map(
+                        sSwitch -> {
+                          String fullTopic =
+                              this.configGenerator.getFullTopic(
+                                  this.settings.getBaseTopic(), sSwitch);
+                          String commandTopic = sSwitch.getCommandTopic();
+
+                          return TopicGenerator.buildTopic(fullTopic, commandTopic);
+                        })
                     .map(
                         commandTopic ->
                             new AbstractMap.SimpleEntry<>(commandTopic, entry.getKey())))
@@ -233,7 +241,7 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
 
   public void publishConfigs() {
     log.debug("Publishing configs of {} devices.", devices.size());
-    
+
     Map<String, Set<byte[]>> messages =
         this.devices.stream()
             .map(
@@ -257,25 +265,23 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
     AtomicInteger counter = new AtomicInteger();
 
     messages.forEach(
-        (topic, messageSet) -> {
-          messageSet.forEach(
-              message -> {
-                String messageString = new String(message, StandardCharsets.UTF_8);
-                if (messageString.length() > 255) {
-                  log.warn("Message exceeds limit of 255 characters {}", messageString);
-                }
+        (topic, messageSet) -> messageSet.forEach(
+            message -> {
+              String messageString = new String(message, StandardCharsets.UTF_8);
+              if (messageString.length() > 255) {
+                log.warn("Message exceeds limit of 255 characters {}", messageString);
+              }
 
-                try {
+              try {
 
-                  log.debug("Publishing message {}", counter.get());
-                  this.mqtt.publish(topic, message, 0, retain);
-                  log.debug("Message published: {}", counter.getAndIncrement());
+                log.debug("Publishing message {}", counter.get());
+                this.mqtt.publish(topic, message, 0, retain);
+                log.debug("Message published: {}", counter.getAndIncrement());
 
-                } catch (MqttException e) {
-                  log.error(e.getMessage(), e);
-                }
-              });
-        });
+              } catch (MqttException e) {
+                log.error(e.getMessage(), e);
+              }
+            }));
   }
 
   public void publishValues() {
@@ -284,7 +290,7 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
 
   public void publishValues(boolean retain) {
     log.debug("Publishing values of {} devices.", devices.size());
-    
+
     Map<String, Set<byte[]>> messages =
         this.devices.stream()
             .map(device -> this.valueGenerator.getValues(device, this.settings.getBaseTopic()))

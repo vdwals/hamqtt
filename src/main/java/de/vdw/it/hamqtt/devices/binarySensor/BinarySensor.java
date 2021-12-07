@@ -1,10 +1,8 @@
 package de.vdw.it.hamqtt.devices.binarySensor;
 
-import de.vdw.it.hamqtt.EnumValue;
 import de.vdw.it.hamqtt.devices.AbstractSensorEntity;
 import de.vdw.it.hamqtt.devices.EntityClass;
 import de.vdw.it.hamqtt.devices.IDeviceClass;
-import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import lombok.Value;
