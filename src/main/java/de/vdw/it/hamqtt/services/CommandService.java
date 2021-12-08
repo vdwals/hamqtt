@@ -1,6 +1,7 @@
 package de.vdw.it.hamqtt.services;
 
 import de.vdw.it.hamqtt.ICommandListener;
+import de.vdw.it.hamqtt.devices.AbstractCommandEntity;
 import de.vdw.it.hamqtt.devices.AbstractEntity;
 import de.vdw.it.hamqtt.devices.EntityClass;
 import de.vdw.it.hamqtt.devices.switches.Switch;
@@ -42,7 +43,7 @@ public class CommandService {
                     cl ->
                         cl.getDevices().stream()
                             .flatMap(device -> device.getEntities().stream())
-                            .filter(entity -> entity.getClassName() == EntityClass.SWITCH)
+                            .filter(entity -> entity instanceof AbstractCommandEntity)
                             .collect(Collectors.toList())));
 
     // Switch assignment from listener -> Device -> Entity -> topic to topic -> Listener
