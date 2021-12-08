@@ -6,25 +6,25 @@ import de.vdw.it.hamqtt.availability.AvailabilityEnum;
 import de.vdw.it.hamqtt.availability.AvailabilityMode;
 import de.vdw.it.hamqtt.services.TopicGenerator;
 import de.vdw.it.hamqtt.utils.JsonUtils;
+import de.vdw.it.hamqtt.utils.TopicUtils;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
+import lombok.experimental.NonFinal;
 import lombok.experimental.SuperBuilder;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 import java.util.Map;
 
 @SuperBuilder
 @EqualsAndHashCode
 @ToString
-@FieldDefaults(level = AccessLevel.PRIVATE)
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Getter
 public abstract class AbstractEntity {
-  public static final String RELATIVE_TOPIC = "~";
-  static final String ATTRIBUTE = "attribute";
+  static String ATTRIBUTE = "attribute";
 
   @NonNull String objectId;
 
@@ -32,7 +32,7 @@ public abstract class AbstractEntity {
 
   String uniqueId;
 
-  @ToString.Exclude @EqualsAndHashCode.Exclude @Setter Device device;
+  @ToString.Exclude @EqualsAndHashCode.Exclude @Setter @NonFinal Device device;
 
   String icon;
 
@@ -44,15 +44,15 @@ public abstract class AbstractEntity {
 
   EntityCategory entityCategory;
 
-  Set<Availability> availability;
+  @NonFinal Set<Availability> availability;
 
   AvailabilityMode availabilityMode;
 
   String availabilityTopic;
 
-  @JsonIgnore @EqualsAndHashCode.Exclude @Setter Object value;
+  @JsonIgnore @EqualsAndHashCode.Exclude @Setter @NonFinal Object value;
 
-  @JsonIgnore @EqualsAndHashCode.Exclude @Setter AvailabilityEnum availabilityStatus;
+  @JsonIgnore @EqualsAndHashCode.Exclude @Setter @NonFinal AvailabilityEnum availabilityStatus;
 
   @JsonIgnore @EqualsAndHashCode.Exclude Map<String, Object> attributes;
 
