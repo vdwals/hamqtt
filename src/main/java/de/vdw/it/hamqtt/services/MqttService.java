@@ -57,6 +57,7 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
     easyDI.bindInstance(ConfigGenerator.class, configGenerator);
 
     valueGenerator = easyDI.getInstance(ValueGenerator.class);
+    commandService = easyDI.getInstance(CommandService.class);
   }
 
   public void addDevice(Device device) {
@@ -84,7 +85,7 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
   }
 
   public void addCommandListener(ICommandListener commandListener) {
-    commandListeners.add(commandListener);
+    commandService.addCommandListener(commandListener);
   }
 
   public void addListener(IMqttUpdateListener mqttUpdateListener) {
@@ -197,57 +198,7 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
     log.debug("MQTT Message received: {} = {}", topic, new String(payload));
     listener.forEach(listener -> listener.received(topic, message));
 
-    // Reduce device to entities
-    Map<ICommandListener, List<AbstractEntity>> entityMap =
-        commandListeners.stream()
-            .collect(
-                Collectors.toMap(
-                    cl -> cl,
-                    cl ->
-                        cl.getDevices().stream()
-                            .flatMap(device -> device.getEntities().stream())
-                            .filter(entity -> entity.getClassName() == EntityClass.SWITCH)
-                            .collect(Collectors.toList())));
-
-    // Switch assignment from listener -> Device -> Entity -> topic to topic -> Listener
-    Map<String, List<ICommandListener>> topicsMap = new HashMap<>();
-    entityMap.entrySet().stream()
-        .filter(entry -> !entry.getValue().isEmpty())
-        .flatMap(
-            entry ->
-                // Filter entities by command topics
-                entry.getValue().stream()
-                    .map(entity -> (Switch) entity)
-                    .map(
-                        sSwitch -> {
-                          String fullTopic =
-                              this.configGenerator.getFullTopic(
-                                  this.settings.getBaseTopic(), sSwitch);
-                          String commandTopic = sSwitch.getCommandTopic();
-                          commandTopic =
-                              StringUtils.remove(
-                                  commandTopic,
-                                  AbstractEntity.RELATIVE_TOPIC + TopicGenerator.DELIMITER);
-
-                          return TopicGenerator.buildTopic(fullTopic, commandTopic);
-                        })
-                    .map(
-                        commandTopic ->
-                            new AbstractMap.SimpleEntry<>(commandTopic, entry.getKey())))
-        .forEach(
-            entry -> {
-              if (!topicsMap.containsKey(entry.getKey()))
-                topicsMap.put(entry.getKey(), new LinkedList<>());
-
-              topicsMap.get(entry.getKey()).add(entry.getValue());
-            });
-
-    CollectionUtils.emptyIfNull(topicsMap.get(topic))
-        .forEach(
-            listener -> {
-              log.debug("Publish message to listener {}", listener);
-              listener.received(topic, payload);
-            });
+    commandService.commandReceived(topic, message.getPayload());
   }
 
   public void publishConfigs() {
