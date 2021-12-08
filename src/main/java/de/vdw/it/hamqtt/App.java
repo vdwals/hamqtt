@@ -104,7 +104,7 @@ public class App implements Callable<Integer> {
   @Override
   public Integer call() {
     HomeAssistantMQTTService s =
-        ServiceFactory.getMqttService(
+        ServiceFactory.createHomeAssistantMQTTService(
             this.mqttHost,
             this.mqttPort,
             this.mqttUsername,
