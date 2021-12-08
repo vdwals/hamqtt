@@ -29,6 +29,7 @@
         <commons-collections4.version>4.4</commons-collections4.version>
         <commons-lang3.version>3.12.0</commons-lang3.version>
         <picocli.version>4.6.2</picocli.version>
+        <easy-di.version>0.3.0</easy-di.version>
         <mqttv3.version>1.2.5</mqttv3.version>
     </properties>
     <dependencies>
@@ -88,6 +89,11 @@
             <groupId>org.javalite</groupId>
             <artifactId>javalite-common</artifactId>
             <version>${javalite.version}</version>
+        </dependency>
+        <dependency>
+            <artifactId>easy-di</artifactId>
+            <groupId>eu.lestard</groupId>
+            <version>${easy-di.version}</version>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>

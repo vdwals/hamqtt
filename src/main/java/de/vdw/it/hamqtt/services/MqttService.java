@@ -6,18 +6,16 @@ import de.vdw.it.hamqtt.IMqttUpdateListener;
 import de.vdw.it.hamqtt.Settings;
 import de.vdw.it.hamqtt.availability.Availability;
 import de.vdw.it.hamqtt.availability.AvailabilityEnum;
-import de.vdw.it.hamqtt.devices.AbstractEntity;
 import de.vdw.it.hamqtt.devices.Device;
 import de.vdw.it.hamqtt.devices.EntityClass;
 import de.vdw.it.hamqtt.devices.binarySensor.BinarySensor;
 import de.vdw.it.hamqtt.devices.switches.Switch;
+import de.vdw.it.hamqtt.utils.TopicUtils;
+import eu.lestard.easydi.EasyDI;
 import lombok.AccessLevel;
-import lombok.NonNull;
-import lombok.RequiredArgsConstructor;
 import lombok.Synchronized;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.eclipse.paho.client.mqttv3.*;
 
@@ -28,18 +26,16 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 @FieldDefaults(level = AccessLevel.PRIVATE)
-@RequiredArgsConstructor
 @Slf4j
 public class MqttService implements HomeAssistantMQTTService, IMqttMessageListener {
-  @NonNull Settings settings;
+  final Settings settings;
 
-  final TopicGenerator topicGenerator = new TopicGenerator();
-  final ValueGenerator valueGenerator = new ValueGenerator(this.topicGenerator);
-  final ConfigGenerator configGenerator = new ConfigGenerator(this.topicGenerator);
+  final TopicGenerator topicGenerator;
+  final ValueGenerator valueGenerator;
+  final ConfigGenerator configGenerator;
+  final CommandService commandService;
 
   final List<IMqttUpdateListener> listener = new LinkedList<>();
-
-  final List<ICommandListener> commandListeners = new LinkedList<>();
 
   final MqttConnectOptions options = new MqttConnectOptions();
 
@@ -48,6 +44,20 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
   Availability serverAvailability;
 
   final List<Device> devices = new LinkedList<>();
+
+  public MqttService(Settings settings) {
+    this.settings = settings;
+
+    EasyDI easyDI = new EasyDI();
+
+    topicGenerator = new TopicGenerator(settings.getBaseTopic());
+    easyDI.bindInstance(TopicGenerator.class, topicGenerator);
+
+    configGenerator = new ConfigGenerator(topicGenerator, settings.getDiscoveryTopic());
+    easyDI.bindInstance(ConfigGenerator.class, configGenerator);
+
+    valueGenerator = easyDI.getInstance(ValueGenerator.class);
+  }
 
   public void addDevice(Device device) {
     this.devices.add(device);
