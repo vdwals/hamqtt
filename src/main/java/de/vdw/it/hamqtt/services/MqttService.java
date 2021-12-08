@@ -63,7 +63,7 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
   public void addDevice(Device device) {
     this.devices.add(device);
     device
-        .getEntities()
+        .getAvailabilityEntityStream()
         .filter(entity -> entity.getClassName() == EntityClass.SWITCH)
         .map(entity -> (Switch) entity)
         .map(

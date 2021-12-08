@@ -2,7 +2,7 @@ package de.vdw.it.hamqtt.services;
 
 import de.vdw.it.hamqtt.ICommandListener;
 import de.vdw.it.hamqtt.devices.AbstractCommandEntity;
-import de.vdw.it.hamqtt.devices.AbstractEntity;
+import de.vdw.it.hamqtt.devices.AbstractAvailabilityEntity;
 import de.vdw.it.hamqtt.devices.entities.Switch;
 import de.vdw.it.hamqtt.utils.TopicUtils;
 import lombok.AccessLevel;
@@ -34,14 +34,14 @@ public class CommandService {
     topicsMap.clear();
 
     // Reduce device to entities
-    Map<ICommandListener, List<AbstractEntity>> entityMap =
+    Map<ICommandListener, List<AbstractAvailabilityEntity>> entityMap =
         commandListeners.stream()
             .collect(
                 Collectors.toMap(
                     cl -> cl,
                     cl ->
                         cl.getDevices().stream()
-                            .flatMap(device -> device.getEntities())
+                            .flatMap(device -> device.getAvailabilityEntityStream())
                             .filter(entity -> entity instanceof AbstractCommandEntity)
                             .collect(Collectors.toList())));
 

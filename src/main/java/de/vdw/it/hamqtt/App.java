@@ -1,6 +1,6 @@
 package de.vdw.it.hamqtt;
 
-import de.vdw.it.hamqtt.devices.AbstractEntity;
+import de.vdw.it.hamqtt.devices.AbstractAvailabilityEntity;
 import de.vdw.it.hamqtt.devices.Device;
 import de.vdw.it.hamqtt.devices.entities.BinarySensor;
 import de.vdw.it.hamqtt.devices.entities.Switch;
@@ -121,7 +121,7 @@ public class App implements Callable<Integer> {
 
     this.entities.forEach(
         entity -> {
-          AbstractEntity entityDto = null;
+          AbstractAvailabilityEntity entityDto = null;
           switch (entity.type) {
             case "Binary_Sensor" -> entityDto = JsonUtils.jsonMapper.convertValue(entity.getAttributes(),
                                                                                   BinarySensor.class);

@@ -1,6 +1,6 @@
 package de.vdw.it.hamqtt.devices.entities;
 
-import de.vdw.it.hamqtt.devices.AbstractConfig;
+import de.vdw.it.hamqtt.devices.AbstractEntity;
 import de.vdw.it.hamqtt.devices.EntityClass;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
@@ -9,7 +9,7 @@ import lombok.experimental.SuperBuilder;
 @SuperBuilder
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
-public class DeviceTrigger extends AbstractConfig {
+public class DeviceTrigger extends AbstractEntity {
 
   @Override
   public EntityClass getClassName() {

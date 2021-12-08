@@ -77,7 +77,7 @@ public class ValueGenerator {
   public Map<String, byte[]> getValues(Device device) {
     Map<String, Object> valueMaps = new HashMap<>();
     device
-        .getConfigs()
+        .getEntities()
         .forEach(
             entity ->
                 createTopicMap(

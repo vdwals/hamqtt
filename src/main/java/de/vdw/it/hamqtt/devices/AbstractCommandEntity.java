@@ -11,7 +11,7 @@ import lombok.experimental.SuperBuilder;
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public abstract class AbstractCommandEntity extends AbstractEntity {
+public abstract class AbstractCommandEntity extends AbstractAvailabilityEntity {
   protected static String ON = "ON";
   protected static String OFF = "OFF";
 

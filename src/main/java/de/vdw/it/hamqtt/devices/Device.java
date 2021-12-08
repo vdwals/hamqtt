@@ -37,7 +37,7 @@ public class Device {
   @JsonProperty("sw")
   String swVersion;
 
-  @JsonIgnore @EqualsAndHashCode.Exclude List<AbstractConfig> configs = new LinkedList<>();
+  @JsonIgnore @EqualsAndHashCode.Exclude List<AbstractEntity> entities = new LinkedList<>();
 
   @JsonIgnore @NonNull String nodeId;
 
@@ -48,29 +48,31 @@ public class Device {
   public void addAvailability(Availability availability) {
     this.defaultAvailabilities.add(availability);
 
-    getEntities().forEach(entity -> entity.addAvailability(availability));
+    getAvailabilityEntityStream().forEach(entity -> entity.addAvailability(availability));
   }
 
-  public Stream<AbstractEntity> getEntities() {
-    return configs.stream()
-        .filter(config -> config instanceof AbstractEntity)
-        .map(config -> (AbstractEntity) config);
+  public Stream<AbstractAvailabilityEntity> getAvailabilityEntityStream() {
+    return entities.stream()
+        .filter(config -> config instanceof AbstractAvailabilityEntity)
+        .map(config -> (AbstractAvailabilityEntity) config);
   }
 
-  public void addEntity(AbstractEntity entity) {
-    configs.add(entity);
+  public void addEntity(AbstractAvailabilityEntity entity) {
+    entities.add(entity);
 
     // Set device and availability to attached entity
     entity.setDevice(this);
     defaultAvailabilities.forEach(entity::addAvailability);
   }
 
-  public Optional<AbstractConfig> getConfigByObjectId(String objectId) {
-    return configs.stream().filter(entity -> entity.getObjectId().equals(objectId)).findFirst();
+  public Optional<AbstractEntity> getConfigByObjectId(String objectId) {
+    return entities.stream().filter(entity -> entity.getObjectId().equals(objectId)).findFirst();
   }
 
-  public Optional<AbstractEntity> getEntityByUniqueId(String uniqueId) {
-    return getEntities().filter(entity -> entity.getUniqueId().equals(uniqueId)).findFirst();
+  public Optional<AbstractAvailabilityEntity> getEntityByUniqueId(String uniqueId) {
+    return getAvailabilityEntityStream()
+        .filter(entity -> entity.getUniqueId().equals(uniqueId))
+        .findFirst();
   }
 
   public String getViaDevice() {
@@ -82,8 +84,10 @@ public class Device {
 
   @JsonIgnore
   public Map<String, Object> getEntityValues() {
-    return getEntities()
+    return getAvailabilityEntityStream()
         .filter(entity -> entity.getValue() != null)
-        .collect(Collectors.toMap(AbstractEntity::getObjectId, AbstractEntity::getValue));
+        .collect(
+            Collectors.toMap(
+                AbstractAvailabilityEntity::getObjectId, AbstractAvailabilityEntity::getValue));
   }
 }

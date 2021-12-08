@@ -8,7 +8,7 @@ import lombok.experimental.SuperBuilder;
 @SuperBuilder
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
-public abstract class AbstractSensorEntity extends AbstractEntity {
+public abstract class AbstractSensorEntity extends AbstractAvailabilityEntity {
 
   @Getter private Boolean enabledByDefault;
 
