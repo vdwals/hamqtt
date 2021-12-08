@@ -218,7 +218,9 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
                                   this.settings.getBaseTopic(), sSwitch);
                           String commandTopic = sSwitch.getCommandTopic();
                           commandTopic =
-                              StringUtils.remove(commandTopic, AbstractEntity.RELATIVE_TOPIC);
+                              StringUtils.remove(
+                                  commandTopic,
+                                  AbstractEntity.RELATIVE_TOPIC + TopicGenerator.DELIMITER);
 
                           return TopicGenerator.buildTopic(fullTopic, commandTopic);
                         })
