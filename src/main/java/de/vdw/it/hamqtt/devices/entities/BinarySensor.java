@@ -3,6 +3,7 @@ package de.vdw.it.hamqtt.devices.entities;
 import de.vdw.it.hamqtt.devices.AbstractSensorEntity;
 import de.vdw.it.hamqtt.devices.EntityClass;
 import de.vdw.it.hamqtt.devices.IDeviceClass;
+import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import lombok.Value;
@@ -19,7 +20,7 @@ public class BinarySensor extends AbstractSensorEntity {
   public enum Payload {
     ON,
     OFF;
-    
+
     public String toString() {
       return name();
     }
@@ -61,8 +62,16 @@ public class BinarySensor extends AbstractSensorEntity {
 
   Integer offDelay;
 
+  /**
+   * The string that represents the off state. It will be compared to the message in the state_topic
+   * (see value_template for details)
+   */
   String payloadOff;
 
+  /**
+   * The string that represents the on state. It will be compared to the message in the state_topic
+   * (see value_template for details)
+   */
   String payloadOn;
 
   @Override
