@@ -10,16 +10,14 @@ import lombok.experimental.NonFinal;
 import lombok.experimental.SuperBuilder;
 
 /**
- * Adds a pure value to the data JSON. ClassName of entity is required for the value to appear in the correct data JSON.
- * This is for fixed values without corresponding configuration like last_reset.
+ * Adds a pure value to the data JSON. ClassName of entity is required for the value to appear in
+ * the correct data JSON. This is for fixed values without corresponding configuration like
+ * last_reset.
  */
 @Value
 @SuperBuilder
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
 public class RawEntity extends AbstractAvailabilityEntity {
-    @NonNull EntityClass className;
-    
-    @NonFinal
-    Object value;
+  @NonNull EntityClass className;
 }

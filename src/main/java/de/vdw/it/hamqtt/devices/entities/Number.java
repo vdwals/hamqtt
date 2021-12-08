@@ -1,5 +1,6 @@
 package de.vdw.it.hamqtt.devices.entities;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import de.vdw.it.hamqtt.devices.AbstractCommandEntity;
 import de.vdw.it.hamqtt.devices.EntityClass;
 import lombok.EqualsAndHashCode;
@@ -28,6 +29,7 @@ public class Number extends AbstractCommandEntity {
    * An ID that uniquely identifies this Number. If two Numbers have the same unique ID Home
    * Assistant will raise an exception.
    */
+  @JsonProperty("unit_of_meas")
   String unitOfMeasurement;
 
   @Override

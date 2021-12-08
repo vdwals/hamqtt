@@ -1,6 +1,7 @@
 package de.vdw.it.hamqtt.devices;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import de.vdw.it.hamqtt.availability.Availability;
 import de.vdw.it.hamqtt.availability.AvailabilityEnum;
 import de.vdw.it.hamqtt.services.TopicGenerator;
@@ -48,6 +49,7 @@ public abstract class AbstractAvailabilityEntity extends AbstractEntity {
    * the entity is marked as online. If set to latest, the last payload_available or
    * payload_not_available received on any configured availability topic controls the availability.
    */
+  @JsonProperty("avty_mode")
   AvailabilityMode availabilityMode;
 
   public enum AvailabilityMode {
@@ -60,6 +62,7 @@ public abstract class AbstractAvailabilityEntity extends AbstractEntity {
   EntityCategory entityCategory;
 
   /** Icon for the entity. */
+  @JsonProperty("ic")
   String icon;
 
   /**
@@ -76,16 +79,20 @@ public abstract class AbstractAvailabilityEntity extends AbstractEntity {
   String jsonAttributeTopic;
 
   /** The name of the Entity. */
+  @JsonProperty("name")
   String name;
 
   /**
    * An ID that uniquely identifies this Entity. If two entities have the same unique ID Home
    * Assistant will raise an exception.
    */
+  @JsonProperty("uniq_id")
   String uniqueId;
 
+  @JsonProperty("pl_avail")
   String payloadAvailable;
 
+  @JsonProperty("pl_not_avail")
   String payloadNotAvailable;
 
   /** Defines a template to extract the value. */
@@ -95,6 +102,7 @@ public abstract class AbstractAvailabilityEntity extends AbstractEntity {
 
   @JsonIgnore @EqualsAndHashCode.Exclude Map<String, Object> attributes;
 
+  @JsonProperty("json_attr_tpl")
   public String getJsonAttributeTemplate() {
     if (jsonAttributeTemplate != null) return jsonAttributeTemplate;
 
@@ -103,12 +111,14 @@ public abstract class AbstractAvailabilityEntity extends AbstractEntity {
     return JsonUtils.toJsonAttributeTemplate(ATTRIBUTE);
   }
 
+  @JsonProperty("json_attr_t")
   public String getJsonAttributeTopic() {
     if (getJsonAttributeTemplate() != null && jsonAttributeTopic == null) return getStateTopic();
 
     return jsonAttributeTopic;
   }
 
+  @JsonProperty("val_tpl")
   public String getValueTemplate() {
     return Objects.requireNonNullElseGet(
         this.valueTemplate, () -> toJsonTemplate(this.getObjectId()));
@@ -149,6 +159,7 @@ public abstract class AbstractAvailabilityEntity extends AbstractEntity {
     this.availability.add(availability);
   }
 
+  @JsonProperty("avty")
   public Set<Availability> getAvailability() {
     // This will be automatically set via the service, to overwrite this, the user can define a
     // topic himself.
@@ -158,6 +169,7 @@ public abstract class AbstractAvailabilityEntity extends AbstractEntity {
     return null;
   }
 
+  @JsonProperty("avty_t")
   public String getAvailabilityTopic() {
     // Return value manually set
     if (availabilityTopic != null) return availabilityTopic;
@@ -172,6 +184,7 @@ public abstract class AbstractAvailabilityEntity extends AbstractEntity {
     return TopicUtils.getRelativeTopic(topic);
   }
 
+  @JsonProperty("stat_t")
   public String getStateTopic() {
     return getRelativeTopic(TopicGenerator.DATA_TOPIC);
   }

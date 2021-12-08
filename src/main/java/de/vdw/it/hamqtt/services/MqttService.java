@@ -8,6 +8,7 @@ import de.vdw.it.hamqtt.availability.Availability;
 import de.vdw.it.hamqtt.availability.AvailabilityEnum;
 import de.vdw.it.hamqtt.devices.Device;
 import de.vdw.it.hamqtt.devices.EntityClass;
+import de.vdw.it.hamqtt.devices.Payload;
 import de.vdw.it.hamqtt.devices.entities.BinarySensor;
 import de.vdw.it.hamqtt.devices.entities.Switch;
 import de.vdw.it.hamqtt.utils.TopicUtils;
@@ -166,7 +167,7 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
     serverDevice.addEntity(onlineSensor);
 
     this.devices.add(serverDevice);
-    onlineSensor.setValue(BinarySensor.Payload.ON.toString());
+    onlineSensor.setValue(Payload.ON);
 
     log.info(String.format("Sensor generated: %s", serverDevice));
   }

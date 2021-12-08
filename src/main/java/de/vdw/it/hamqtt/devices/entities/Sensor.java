@@ -1,5 +1,6 @@
 package de.vdw.it.hamqtt.devices.entities;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import de.vdw.it.hamqtt.devices.AbstractSensorEntity;
 import de.vdw.it.hamqtt.devices.IDeviceClass;
 import de.vdw.it.hamqtt.devices.Units;
@@ -69,15 +70,18 @@ public class Sensor extends AbstractSensorEntity {
     total_increasing
   }
 
+  @JsonProperty("dev_cla")
   DeviceClass deviceClass;
 
   String lastResetValueTemplate;
 
+  @JsonProperty("stat_cla")
   StateClass stateClass;
 
   /**
    * An ID that uniquely identifies this Number. If two Numbers have the same unique ID Home
    * Assistant will raise an exception.
    */
+  @JsonProperty("unit_of_meas")
   String unitOfMeasurement;
 }

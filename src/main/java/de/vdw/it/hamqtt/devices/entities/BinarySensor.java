@@ -1,8 +1,10 @@
 package de.vdw.it.hamqtt.devices.entities;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import de.vdw.it.hamqtt.devices.AbstractSensorEntity;
 import de.vdw.it.hamqtt.devices.EntityClass;
 import de.vdw.it.hamqtt.devices.IDeviceClass;
+import de.vdw.it.hamqtt.devices.Payload;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
@@ -16,15 +18,6 @@ import lombok.extern.jackson.Jacksonized;
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
 public class BinarySensor extends AbstractSensorEntity {
-
-  public enum Payload {
-    ON,
-    OFF;
-
-    public String toString() {
-      return name();
-    }
-  }
 
   public enum DeviceClass implements IDeviceClass {
     /** on means low, off means normal */
@@ -58,20 +51,32 @@ public class BinarySensor extends AbstractSensorEntity {
     power
   }
 
+  /**
+   * Sets the class of the device, changing the device state and icon that is displayed on the
+   * frontend.
+   */
+  @JsonProperty("dev_cla")
   DeviceClass deviceClass;
 
+  /**
+   * For sensors that only send on state updates (like PIRs), this variable sets a delay in seconds
+   * after which the sensor’s state will be updated back to off.
+   */
+  @JsonProperty("off_dly")
   Integer offDelay;
 
   /**
    * The string that represents the off state. It will be compared to the message in the state_topic
    * (see value_template for details)
    */
+  @JsonProperty("pl_off")
   String payloadOff;
 
   /**
    * The string that represents the on state. It will be compared to the message in the state_topic
    * (see value_template for details)
    */
+  @JsonProperty("pl_on")
   String payloadOn;
 
   @Override

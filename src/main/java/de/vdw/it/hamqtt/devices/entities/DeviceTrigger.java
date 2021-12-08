@@ -1,5 +1,6 @@
 package de.vdw.it.hamqtt.devices.entities;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import de.vdw.it.hamqtt.devices.AbstractEntity;
 import de.vdw.it.hamqtt.devices.EntityClass;
 import lombok.*;
@@ -46,13 +47,17 @@ public class DeviceTrigger extends AbstractEntity {
     @Getter private final String value;
   }
 
+  @JsonProperty("atype")
   String automationType = "trigger";
 
   /** Optional payload to match the payload being sent over the topic. */
+  @JsonProperty("pl")
   String payload;
 
   /** The MQTT topic subscribed to receive trigger events. */
-  @NonNull String topic;
+  @JsonProperty("t")
+  @NonNull
+  String topic;
 
   /**
    * The type of the trigger, e.g. button_short_press. Entries supported by the frontend:
@@ -69,5 +74,6 @@ public class DeviceTrigger extends AbstractEntity {
    * value, will render as subtype type, e.g. left_button pressed with type set to
    * button_short_press and subtype set to left_button
    */
+  @JsonProperty("stype")
   @NonNull String subtype;
 }

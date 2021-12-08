@@ -22,8 +22,8 @@ public abstract class AbstractEntity {
    * connections must be present to identify the device.
    */
   @ToString.Exclude @EqualsAndHashCode.Exclude private Device device;
-
-  @NonNull private final String objectId;
+  
+  @JsonIgnore @NonNull private final String objectId;
 
   @JsonIgnore @EqualsAndHashCode.Exclude Object value;
 
