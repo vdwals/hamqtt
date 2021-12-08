@@ -75,6 +75,16 @@ public class BinarySensor extends AbstractSensorEntity {
   String payloadOn;
 
   @Override
+  public void setValue(Object value) {
+    // Set string of value if type is payload
+    if (value instanceof Payload) {
+      super.setValue(((Payload) value).toString());
+    } else {
+      super.setValue(value);
+    }
+  }
+
+  @Override
   public EntityClass getClassName() {
     return EntityClass.BINARY_SENSOR;
   }
