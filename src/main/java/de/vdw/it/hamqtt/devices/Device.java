@@ -2,15 +2,10 @@ package de.vdw.it.hamqtt.devices;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.Builder;
-import lombok.NonNull;
-import lombok.Singular;
-import lombok.Value;
+import de.vdw.it.hamqtt.availability.Availability;
+import lombok.*;
 
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Builder
@@ -41,27 +36,36 @@ public class Device {
   @JsonProperty("sw")
   String swVersion;
 
-  @JsonIgnore List<AbstractEntity> entities = new LinkedList<>();
+  @JsonIgnore @EqualsAndHashCode.Exclude List<AbstractEntity> entities = new LinkedList<>();
 
   @JsonIgnore @NonNull String nodeId;
 
-  @JsonIgnore Device viaDevice;
+  @JsonIgnore @EqualsAndHashCode.Exclude @ToString.Exclude Device viaDevice;
+
+  @Singular @JsonIgnore Set<Availability> defaultAvailabilities;
+
+  public void addAvailability(Availability availability) {
+    this.defaultAvailabilities.add(availability);
+
+    entities.forEach(entity -> entity.addAvailability(availability));
+  }
 
   public void addEntity(AbstractEntity entity) {
     entities.add(entity);
+
+    // Set device and availability to attached entity
     entity.setDevice(this);
+    defaultAvailabilities.forEach(entity::addAvailability);
   }
 
   public Optional<AbstractEntity> getEntityByObjectId(String objectId) {
     return entities.stream().filter(entity -> entity.getObjectId().equals(objectId)).findFirst();
   }
 
-  @SuppressWarnings("unused")
   public Optional<AbstractEntity> getEntityByUniqueId(String uniqueId) {
     return entities.stream().filter(entity -> entity.getUniqueId().equals(uniqueId)).findFirst();
   }
 
-  @SuppressWarnings("unused")
   public String getViaDevice() {
     if (viaDevice == null) {
       return null;

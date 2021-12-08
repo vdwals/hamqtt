@@ -104,7 +104,7 @@ public class App implements Callable<Integer> {
   @Override
   public Integer call() {
     HomeAssistantMQTTService s =
-        ServiceFactory.getMqttService(
+        ServiceFactory.createHomeAssistantMQTTService(
             this.mqttHost,
             this.mqttPort,
             this.mqttUsername,
@@ -122,22 +122,14 @@ public class App implements Callable<Integer> {
         entity -> {
           AbstractEntity entityDto = null;
           switch (entity.type) {
-            case "Binary_Sensor":
-              entityDto =
-                  JsonUtils.jsonMapper.convertValue(entity.getAttributes(), BinarySensor.class);
-              break;
-            case "Sensor":
-              entityDto =
-                  JsonUtils.jsonMapper.convertValue(
-                      entity.getAttributes(), de.vdw.it.hamqtt.devices.sensor.Sensor.class);
-              break;
-            case "Switch":
-              entityDto =
-                  JsonUtils.jsonMapper.convertValue(
-                      entity.getAttributes(), de.vdw.it.hamqtt.devices.switches.Switch.class);
-              break;
-            default:
-              break;
+            case "Binary_Sensor" -> entityDto = JsonUtils.jsonMapper.convertValue(entity.getAttributes(),
+                                                                                  BinarySensor.class);
+            case "Sensor" -> entityDto = JsonUtils.jsonMapper.convertValue(entity.getAttributes(),
+                                                                           de.vdw.it.hamqtt.devices.sensor.Sensor.class);
+            case "Switch" -> entityDto = JsonUtils.jsonMapper.convertValue(entity.getAttributes(),
+                                                                           de.vdw.it.hamqtt.devices.switches.Switch.class);
+            default -> {
+            }
           }
 
           if (entityDto != null) {
@@ -150,14 +142,9 @@ public class App implements Callable<Integer> {
           }
         });
 
-    s.addDevices(idDeviceMap.values());
+    idDeviceMap.values().forEach(s::addDevice);
 
-    int configsPublished = s.publishConfigs();
-
-    if (configsPublished == -1) {
-      s.disconnect();
-      return -1;
-    }
+    s.publishConfigs();
 
     this.values.forEach(
         (objectId, value) -> {
@@ -165,13 +152,9 @@ public class App implements Callable<Integer> {
           entityGroup.getEntityByObjectId(objectId).ifPresent(entity -> entity.setValue(value));
         });
 
-    int valuesPublished = s.publishValues();
+    s.publishValues();
     s.disconnect();
-
-    if (valuesPublished == -1) {
-      return -1;
-    }
-
-    return configsPublished * 1000 + valuesPublished;
+    
+    return 1;
   }
 }

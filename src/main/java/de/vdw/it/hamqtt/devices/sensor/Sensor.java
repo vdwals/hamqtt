@@ -3,7 +3,6 @@ package de.vdw.it.hamqtt.devices.sensor;
 import de.vdw.it.hamqtt.devices.AbstractSensorEntity;
 import de.vdw.it.hamqtt.devices.IDeviceClass;
 import de.vdw.it.hamqtt.devices.Units;
-import de.vdw.it.hamqtt.utils.JsonUtils;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
@@ -21,7 +20,6 @@ import static de.vdw.it.hamqtt.devices.Units.*;
 @ToString(callSuper = true)
 public class Sensor extends AbstractSensorEntity {
 
-  @SuppressWarnings("unused")
   @AllArgsConstructor
   public enum DeviceClass implements IDeviceClass {
     /** Percentage of battery that is left. */
@@ -65,7 +63,6 @@ public class Sensor extends AbstractSensorEntity {
     }
   }
   
-  @SuppressWarnings("unused")
   public enum StateClass {
     measurement,
     total,
@@ -79,20 +76,4 @@ public class Sensor extends AbstractSensorEntity {
   StateClass stateClass;
 
   String unitOfMeasurement;
-
-  String jsonAttributeTemplate;
-
-  String jsonAttributeTopic;
-
-  @SuppressWarnings("unused")
-  public String getJsonAttributeTemplate() {
-    return JsonUtils.toJsonAttributeTemplate(jsonAttributeTemplate);
-  }
-  
-  @SuppressWarnings("unused")
-  public String getJsonAttributeTopic() {
-    if (jsonAttributeTemplate != null && jsonAttributeTopic == null) return getStateTopic();
-
-    return jsonAttributeTopic;
-  }
 }

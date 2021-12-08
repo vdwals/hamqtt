@@ -18,20 +18,25 @@
     </repositories>
 
     <properties>
-        <java.version>11</java.version>
+        <java.version>16</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <jackson.version>2.12.4</jackson.version>
-        <slf4j.version>1.7.31</slf4j.version>
+        <jackson.version>2.13.0</jackson.version>
+        <slf4j.version>1.7.32</slf4j.version>
         <javalite.version>3.0-j11</javalite.version>
-        <lombok.version>1.18.20</lombok.version>
-        <junit.version>5.7.2</junit.version>
+        <lombok.version>1.18.22</lombok.version>
+        <junit.version>5.8.1</junit.version>
         <commons-text.version>1.9</commons-text.version>
+        <commons-collections4.version>4.4</commons-collections4.version>
+        <commons-lang3.version>3.12.0</commons-lang3.version>
+        <picocli.version>4.6.2</picocli.version>
+        <easy-di.version>0.3.0</easy-di.version>
+        <mqttv3.version>1.2.5</mqttv3.version>
     </properties>
     <dependencies>
         <dependency>
             <groupId>org.eclipse.paho</groupId>
             <artifactId>org.eclipse.paho.client.mqttv3</artifactId>
-            <version>1.2.5</version>
+            <version>${mqttv3.version}</version>
         </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>
@@ -57,7 +62,12 @@
         <dependency>
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-lang3</artifactId>
-            <version>3.12.0</version>
+            <version>${commons-lang3.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-collections4</artifactId>
+            <version>${commons-collections4.version}</version>
         </dependency>
         <dependency>
             <groupId>org.slf4j</groupId>
@@ -73,12 +83,17 @@
         <dependency>
             <groupId>info.picocli</groupId>
             <artifactId>picocli</artifactId>
-            <version>4.6.1</version>
+            <version>${picocli.version}</version>
         </dependency>
         <dependency>
             <groupId>org.javalite</groupId>
             <artifactId>javalite-common</artifactId>
             <version>${javalite.version}</version>
+        </dependency>
+        <dependency>
+            <artifactId>easy-di</artifactId>
+            <groupId>eu.lestard</groupId>
+            <version>${easy-di.version}</version>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>

@@ -16,13 +16,12 @@ public abstract class AbstractSensorEntity extends AbstractEntity {
 
   @Getter private Boolean enabledByDefault;
 
-  @Getter private Integer expireAfter;
+  @Getter private Long expireAfter;
 
   @Getter private Boolean forceUpdate;
 
   private String valueTemplate;
 
-  @SuppressWarnings("unused")
   public String getValueTemplate() {
     return Objects.requireNonNullElseGet(
         toJsonTemplate(this.valueTemplate), () -> toJsonTemplate(this.getObjectId()));
