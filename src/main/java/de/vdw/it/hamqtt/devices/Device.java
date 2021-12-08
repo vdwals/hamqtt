@@ -57,12 +57,15 @@ public class Device {
         .map(config -> (AbstractAvailabilityEntity) config);
   }
 
-  public void addEntity(AbstractAvailabilityEntity entity) {
+  public void addEntity(AbstractEntity entity) {
     entities.add(entity);
 
     // Set device and availability to attached entity
     entity.setDevice(this);
-    defaultAvailabilities.forEach(entity::addAvailability);
+    if (entity instanceof AbstractAvailabilityEntity) {
+      AbstractAvailabilityEntity availabilityEntity = (AbstractAvailabilityEntity) entity;
+      defaultAvailabilities.stream().forEach(availabilityEntity::addAvailability);
+    }
   }
 
   public Optional<AbstractEntity> getConfigByObjectId(String objectId) {
