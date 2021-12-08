@@ -2,7 +2,7 @@ package de.vdw.it.hamqtt.devices.switches;
 
 import de.vdw.it.hamqtt.devices.AbstractEntity;
 import de.vdw.it.hamqtt.devices.EntityClass;
-import de.vdw.it.hamqtt.services.TopicGenerator;
+import de.vdw.it.hamqtt.utils.TopicUtils;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
@@ -30,6 +30,6 @@ public class Switch extends AbstractEntity {
   }
 
   public String getCommandTopic() {
-    return getRelativeTopic(TopicGenerator.buildTopic(getObjectId(), TopicGenerator.COMMAND_TOPIC));
+    return getRelativeTopic(TopicUtils.buildTopic(getObjectId(), TopicUtils.COMMAND_TOPIC));
   }
 }

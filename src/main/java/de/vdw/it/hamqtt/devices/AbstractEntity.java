@@ -132,7 +132,7 @@ public abstract class AbstractEntity {
   }
 
   protected String getRelativeTopic(String topic) {
-    return TopicGenerator.buildTopic(RELATIVE_TOPIC, topic);
+    return TopicUtils.getRelativeTopic(topic);
   }
 
   public String getStateTopic() {

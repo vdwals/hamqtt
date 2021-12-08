@@ -66,14 +66,12 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
         .map(entity -> (Switch) entity)
         .map(
             switchEntity ->
-                TopicGenerator.buildTopic(
+                TopicUtils.buildTopic(
                     List.of(
                         topicGenerator.getFullTopic(
-                            settings.getBaseTopic(),
-                            switchEntity.getClassName().toString(),
-                            device.getNodeId()),
+                            switchEntity.getClassName().toString(), device.getNodeId()),
                         switchEntity.getObjectId(),
-                        TopicGenerator.COMMAND_TOPIC)))
+                        TopicUtils.COMMAND_TOPIC)))
         .forEach(
             commandTopic -> {
               try {
@@ -144,8 +142,7 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
   private void buildServerSensor() {
     String nodeId = "ha-mqtt-server";
     String availabilityTopic =
-        this.topicGenerator.getFullAvailabilityTopic(
-            this.settings.getBaseTopic(), EntityClass.BINARY_SENSOR.toString(), nodeId);
+        this.topicGenerator.getFullAvailabilityTopic(EntityClass.BINARY_SENSOR.toString(), nodeId);
 
     serverAvailability = Availability.builder().topic(availabilityTopic).build();
 
@@ -258,10 +255,7 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
 
     Map<String, Set<byte[]>> messages =
         this.devices.stream()
-            .map(
-                device ->
-                    this.configGenerator.getConfigs(
-                        device, this.settings.getDiscoveryTopic(), this.settings.getBaseTopic()))
+            .map(this.configGenerator::getConfigs)
             .map(Map::entrySet)
             .flatMap(Set::stream)
             .collect(
@@ -308,7 +302,7 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
 
     Map<String, Set<byte[]>> messages =
         this.devices.stream()
-            .map(device -> this.valueGenerator.getValues(device, this.settings.getBaseTopic()))
+            .map(this.valueGenerator::getValues)
             .map(Map::entrySet)
             .flatMap(Set::stream)
             .collect(
