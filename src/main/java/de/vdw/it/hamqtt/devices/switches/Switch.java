@@ -1,5 +1,6 @@
 package de.vdw.it.hamqtt.devices.switches;
 
+import de.vdw.it.hamqtt.devices.AbstractCommandEntity;
 import de.vdw.it.hamqtt.devices.AbstractEntity;
 import de.vdw.it.hamqtt.devices.EntityClass;
 import de.vdw.it.hamqtt.utils.TopicUtils;
@@ -13,12 +14,7 @@ import lombok.experimental.SuperBuilder;
 @SuperBuilder
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
-public class Switch extends AbstractEntity {
-  private static final String ON = "ON";
-  private static final String OFF = "OFF";
-
-  Boolean optimistic, enabledByDefault, retain;
-
+public class Switch extends AbstractCommandEntity {
   @Builder.Default String payloadOn = ON;
   @Builder.Default String payloadOff = OFF;
   @Builder.Default String stateOn = ON;
@@ -29,7 +25,4 @@ public class Switch extends AbstractEntity {
     return EntityClass.SWITCH;
   }
 
-  public String getCommandTopic() {
-    return getRelativeTopic(TopicUtils.buildTopic(getObjectId(), TopicUtils.COMMAND_TOPIC));
-  }
 }

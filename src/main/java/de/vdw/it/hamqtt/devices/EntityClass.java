@@ -4,13 +4,14 @@ import lombok.AllArgsConstructor;
 
 @AllArgsConstructor
 public enum EntityClass {
-    BINARY_SENSOR("binary_sensor"),
-    SENSOR("sensor"),
-    SWITCH("switch");
-    
-    private String className;
-    
-    public String toString() {
-        return className;
-    }
+  BINARY_SENSOR("binary_sensor"),
+  SENSOR("sensor"),
+  SWITCH("switch"),
+  SELECT("select");
+
+  private String className;
+
+  public String toString() {
+    return className;
+  }
 }
