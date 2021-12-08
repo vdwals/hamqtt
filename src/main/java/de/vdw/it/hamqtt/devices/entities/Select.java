@@ -1,4 +1,4 @@
-package de.vdw.it.hamqtt.devices.select;
+package de.vdw.it.hamqtt.devices.entities;
 
 import de.vdw.it.hamqtt.devices.AbstractCommandEntity;
 import de.vdw.it.hamqtt.devices.EntityClass;
@@ -15,6 +15,7 @@ import java.util.List;
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
 public class Select extends AbstractCommandEntity {
+  /** List of options that can be selected. */
   @Singular List<String> options;
 
   @Override

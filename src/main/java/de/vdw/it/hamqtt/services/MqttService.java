@@ -8,8 +8,8 @@ import de.vdw.it.hamqtt.availability.Availability;
 import de.vdw.it.hamqtt.availability.AvailabilityEnum;
 import de.vdw.it.hamqtt.devices.Device;
 import de.vdw.it.hamqtt.devices.EntityClass;
-import de.vdw.it.hamqtt.devices.binarySensor.BinarySensor;
-import de.vdw.it.hamqtt.devices.switches.Switch;
+import de.vdw.it.hamqtt.devices.entities.BinarySensor;
+import de.vdw.it.hamqtt.devices.entities.Switch;
 import de.vdw.it.hamqtt.utils.TopicUtils;
 import eu.lestard.easydi.EasyDI;
 import lombok.AccessLevel;
@@ -62,7 +62,8 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
 
   public void addDevice(Device device) {
     this.devices.add(device);
-    device.getEntities().stream()
+    device
+        .getEntities()
         .filter(entity -> entity.getClassName() == EntityClass.SWITCH)
         .map(entity -> (Switch) entity)
         .map(

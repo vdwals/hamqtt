@@ -3,8 +3,7 @@ package de.vdw.it.hamqtt.services;
 import de.vdw.it.hamqtt.ICommandListener;
 import de.vdw.it.hamqtt.devices.AbstractCommandEntity;
 import de.vdw.it.hamqtt.devices.AbstractEntity;
-import de.vdw.it.hamqtt.devices.EntityClass;
-import de.vdw.it.hamqtt.devices.switches.Switch;
+import de.vdw.it.hamqtt.devices.entities.Switch;
 import de.vdw.it.hamqtt.utils.TopicUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -42,7 +41,7 @@ public class CommandService {
                     cl -> cl,
                     cl ->
                         cl.getDevices().stream()
-                            .flatMap(device -> device.getEntities().stream())
+                            .flatMap(device -> device.getEntities())
                             .filter(entity -> entity instanceof AbstractCommandEntity)
                             .collect(Collectors.toList())));
 

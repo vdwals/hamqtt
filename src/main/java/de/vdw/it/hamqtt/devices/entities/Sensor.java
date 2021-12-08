@@ -1,4 +1,4 @@
-package de.vdw.it.hamqtt.devices.sensor;
+package de.vdw.it.hamqtt.devices.entities;
 
 import de.vdw.it.hamqtt.devices.AbstractSensorEntity;
 import de.vdw.it.hamqtt.devices.IDeviceClass;
@@ -62,7 +62,7 @@ public class Sensor extends AbstractSensorEntity {
       compatibleUnits = List.of(unit);
     }
   }
-  
+
   public enum StateClass {
     measurement,
     total,
@@ -75,5 +75,9 @@ public class Sensor extends AbstractSensorEntity {
 
   StateClass stateClass;
 
+  /**
+   * An ID that uniquely identifies this Number. If two Numbers have the same unique ID Home
+   * Assistant will raise an exception.
+   */
   String unitOfMeasurement;
 }

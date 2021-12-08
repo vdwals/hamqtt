@@ -5,10 +5,6 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 
-import java.util.Objects;
-
-import static de.vdw.it.hamqtt.utils.JsonUtils.toJsonTemplate;
-
 @SuperBuilder
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
@@ -19,13 +15,6 @@ public abstract class AbstractSensorEntity extends AbstractEntity {
   @Getter private Long expireAfter;
 
   @Getter private Boolean forceUpdate;
-
-  private String valueTemplate;
-
-  public String getValueTemplate() {
-    return Objects.requireNonNullElseGet(
-        toJsonTemplate(this.valueTemplate), () -> toJsonTemplate(this.getObjectId()));
-  }
 
   public EntityClass getClassName() {
     return EntityClass.SENSOR;

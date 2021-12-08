@@ -15,9 +15,20 @@ public abstract class AbstractCommandEntity extends AbstractEntity {
   protected static String ON = "ON";
   protected static String OFF = "OFF";
 
-  Boolean optimistic, enabledByDefault, retain;
-
+  /** The MQTT topic to publish commands to change the number. */
   String commandTopic;
+
+  /** Flag which defines if the entity should be enabled when first added. */
+  Boolean enabledByDefault;
+
+  /**
+   * Flag that defines if number works in optimistic mode. Default: true if no state_topic defined,
+   * else false.
+   */
+  Boolean optimistic;
+
+  /** If the published message should have the retain flag on or not. */
+  Boolean retain;
 
   public String getCommandTopic() {
     if (commandTopic != null) return commandTopic;

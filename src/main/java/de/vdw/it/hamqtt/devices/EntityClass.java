@@ -7,8 +7,10 @@ public enum EntityClass {
   BINARY_SENSOR("binary_sensor"),
   SENSOR("sensor"),
   SWITCH("switch"),
-  SELECT("select");
-
+  SELECT("select"),
+  NUMBER("number"),
+  DEVICE_TRIGGER("device_automation");
+  
   private String className;
 
   public String toString() {

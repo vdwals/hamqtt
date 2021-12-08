@@ -1,4 +1,4 @@
-package de.vdw.it.hamqtt.devices.raw;
+package de.vdw.it.hamqtt.devices.entities;
 
 import de.vdw.it.hamqtt.devices.AbstractEntity;
 import de.vdw.it.hamqtt.devices.EntityClass;

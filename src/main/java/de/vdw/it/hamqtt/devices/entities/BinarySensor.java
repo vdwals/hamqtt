@@ -1,4 +1,4 @@
-package de.vdw.it.hamqtt.devices.binarySensor;
+package de.vdw.it.hamqtt.devices.entities;
 
 import de.vdw.it.hamqtt.devices.AbstractSensorEntity;
 import de.vdw.it.hamqtt.devices.EntityClass;

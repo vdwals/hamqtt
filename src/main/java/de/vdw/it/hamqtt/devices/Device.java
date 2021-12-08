@@ -7,6 +7,7 @@ import lombok.*;
 
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Builder
 @Value
@@ -36,7 +37,7 @@ public class Device {
   @JsonProperty("sw")
   String swVersion;
 
-  @JsonIgnore @EqualsAndHashCode.Exclude List<AbstractEntity> entities = new LinkedList<>();
+  @JsonIgnore @EqualsAndHashCode.Exclude List<AbstractConfig> configs = new LinkedList<>();
 
   @JsonIgnore @NonNull String nodeId;
 
@@ -47,23 +48,29 @@ public class Device {
   public void addAvailability(Availability availability) {
     this.defaultAvailabilities.add(availability);
 
-    entities.forEach(entity -> entity.addAvailability(availability));
+    getEntities().forEach(entity -> entity.addAvailability(availability));
+  }
+
+  public Stream<AbstractEntity> getEntities() {
+    return configs.stream()
+        .filter(config -> config instanceof AbstractEntity)
+        .map(config -> (AbstractEntity) config);
   }
 
   public void addEntity(AbstractEntity entity) {
-    entities.add(entity);
+    configs.add(entity);
 
     // Set device and availability to attached entity
     entity.setDevice(this);
     defaultAvailabilities.forEach(entity::addAvailability);
   }
 
-  public Optional<AbstractEntity> getEntityByObjectId(String objectId) {
-    return entities.stream().filter(entity -> entity.getObjectId().equals(objectId)).findFirst();
+  public Optional<AbstractConfig> getConfigByObjectId(String objectId) {
+    return configs.stream().filter(entity -> entity.getObjectId().equals(objectId)).findFirst();
   }
 
   public Optional<AbstractEntity> getEntityByUniqueId(String uniqueId) {
-    return entities.stream().filter(entity -> entity.getUniqueId().equals(uniqueId)).findFirst();
+    return getEntities().filter(entity -> entity.getUniqueId().equals(uniqueId)).findFirst();
   }
 
   public String getViaDevice() {
@@ -75,7 +82,7 @@ public class Device {
 
   @JsonIgnore
   public Map<String, Object> getEntityValues() {
-    return getEntities().stream()
+    return getEntities()
         .filter(entity -> entity.getValue() != null)
         .collect(Collectors.toMap(AbstractEntity::getObjectId, AbstractEntity::getValue));
   }

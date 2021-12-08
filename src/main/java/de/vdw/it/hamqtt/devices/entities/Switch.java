@@ -1,9 +1,7 @@
-package de.vdw.it.hamqtt.devices.switches;
+package de.vdw.it.hamqtt.devices.entities;
 
 import de.vdw.it.hamqtt.devices.AbstractCommandEntity;
-import de.vdw.it.hamqtt.devices.AbstractEntity;
 import de.vdw.it.hamqtt.devices.EntityClass;
-import de.vdw.it.hamqtt.utils.TopicUtils;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
