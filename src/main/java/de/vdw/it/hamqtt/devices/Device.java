@@ -51,6 +51,7 @@ public class Device {
     getAvailabilityEntityStream().forEach(entity -> entity.addAvailability(availability));
   }
 
+  @JsonIgnore
   public Stream<AbstractAvailabilityEntity> getAvailabilityEntityStream() {
     return entities.stream()
         .filter(config -> config instanceof AbstractAvailabilityEntity)
@@ -67,7 +68,7 @@ public class Device {
       defaultAvailabilities.stream().forEach(availabilityEntity::addAvailability);
     }
   }
-
+  
   public Optional<AbstractEntity> getConfigByObjectId(String objectId) {
     return entities.stream().filter(entity -> entity.getObjectId().equals(objectId)).findFirst();
   }
