@@ -11,11 +11,11 @@ import java.util.stream.Collectors;
 
 @UtilityClass
 public class TopicUtils {
-  static String RELATIVE_TOPIC = "~";
+  static final String RELATIVE_TOPIC = "~";
 
-  public static String COMMAND_TOPIC = "set";
+  public static final String COMMAND_TOPIC = "set";
 
-  public static String DELIMITER = "/";
+  public static final String DELIMITER = "/";
 
   public static String buildTopic(String... topics) {
     return buildTopic(Arrays.asList(topics));

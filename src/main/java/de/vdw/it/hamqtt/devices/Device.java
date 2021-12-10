@@ -63,9 +63,8 @@ public class Device {
 
     // Set device and availability to attached entity
     entity.setDevice(this);
-    if (entity instanceof AbstractAvailabilityEntity) {
-      AbstractAvailabilityEntity availabilityEntity = (AbstractAvailabilityEntity) entity;
-      defaultAvailabilities.stream().forEach(availabilityEntity::addAvailability);
+    if (entity instanceof AbstractAvailabilityEntity availabilityEntity) {
+      defaultAvailabilities.forEach(availabilityEntity::addAvailability);
     }
   }
   

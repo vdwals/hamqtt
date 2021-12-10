@@ -10,8 +10,6 @@ import de.vdw.it.hamqtt.devices.Device;
 import de.vdw.it.hamqtt.devices.EntityClass;
 import de.vdw.it.hamqtt.devices.Payload;
 import de.vdw.it.hamqtt.devices.entities.BinarySensor;
-import de.vdw.it.hamqtt.devices.entities.Switch;
-import de.vdw.it.hamqtt.utils.TopicUtils;
 import eu.lestard.easydi.EasyDI;
 import lombok.AccessLevel;
 import lombok.Synchronized;

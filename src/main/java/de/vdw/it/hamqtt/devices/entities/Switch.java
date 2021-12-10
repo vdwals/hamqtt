@@ -3,8 +3,6 @@ package de.vdw.it.hamqtt.devices.entities;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import de.vdw.it.hamqtt.devices.AbstractCommandEntity;
 import de.vdw.it.hamqtt.devices.EntityClass;
-import de.vdw.it.hamqtt.devices.Payload;
-import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import lombok.Value;

@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ConfigGenerator {
-  static String CONFIG_TOPIC = "config";
+  static final String CONFIG_TOPIC = "config";
 
   TopicGenerator topicGeneratorService;
 
