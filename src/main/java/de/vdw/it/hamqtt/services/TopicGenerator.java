@@ -22,15 +22,15 @@ public class TopicGenerator {
 
   String baseTopic;
 
-  public String getFullDataTopic(String className, String nodeId) {
-    return buildTopic(List.of(getFullTopic(className, nodeId), DATA_TOPIC));
+  public String getFullDataTopic(String nodeId) {
+    return buildTopic(List.of(getFullTopic(nodeId), DATA_TOPIC));
   }
 
-  public String getFullAvailabilityTopic(String className, String nodeId) {
-    return buildTopic(List.of(getFullTopic(className, nodeId), STATUS_TOPIC));
+  public String getFullAvailabilityTopic(String nodeId) {
+    return buildTopic(List.of(getFullTopic(nodeId), STATUS_TOPIC));
   }
 
-  public String getFullTopic(String className, String nodeId) {
-    return buildTopic(List.of(baseTopic, NODES_TOPIC, className, nodeId));
+  public String getFullTopic(String nodeId) {
+    return buildTopic(List.of(baseTopic, NODES_TOPIC, nodeId));
   }
 }

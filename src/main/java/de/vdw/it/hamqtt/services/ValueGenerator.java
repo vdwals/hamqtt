@@ -4,7 +4,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import de.vdw.it.hamqtt.EnumValue;
 import de.vdw.it.hamqtt.availability.AvailabilityEnum;
 import de.vdw.it.hamqtt.devices.Device;
-import de.vdw.it.hamqtt.devices.EntityClass;
 import de.vdw.it.hamqtt.utils.JsonUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -31,17 +30,13 @@ public class ValueGenerator {
   @SuppressWarnings("unchecked")
   /* Add data and status objects to valueMaps associated with their topic. */
   private void createTopicMap(
-      String pathId,
-      Map<String, Object> valueMaps,
-      EntityClass className,
-      Map<String, Object> valueMap) {
-    String fullStateTopic =
-        this.topicGenerator.getFullAvailabilityTopic(className.toString(), pathId);
+      String pathId, Map<String, Object> valueMaps, Map<String, Object> valueMap) {
+    String fullStateTopic = this.topicGenerator.getFullAvailabilityTopic(pathId);
 
     if (valueMap != null && !valueMap.isEmpty()) {
       valueMaps.put(fullStateTopic, AvailabilityEnum.ONLINE);
 
-      String fullDataTopic = this.topicGenerator.getFullDataTopic(className.toString(), pathId);
+      String fullDataTopic = this.topicGenerator.getFullDataTopic(pathId);
 
       if (valueMaps.containsKey(fullDataTopic)) {
         Object entry = valueMaps.get(fullDataTopic);
@@ -76,15 +71,7 @@ public class ValueGenerator {
 
   public Map<String, byte[]> getValues(Device device) {
     Map<String, Object> valueMaps = new HashMap<>();
-    device
-        .getEntities()
-        .forEach(
-            entity ->
-                createTopicMap(
-                    device.getNodeId(),
-                    valueMaps,
-                    entity.getClassName(),
-                    device.getEntityValues()));
+    createTopicMap(device.getNodeId(), valueMaps, device.getEntityValues());
 
     return valueMaps.entrySet().stream()
         .map(this::createValueEntry)
