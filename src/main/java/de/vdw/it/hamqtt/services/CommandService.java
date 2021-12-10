@@ -2,8 +2,6 @@ package de.vdw.it.hamqtt.services;
 
 import de.vdw.it.hamqtt.ICommandListener;
 import de.vdw.it.hamqtt.devices.AbstractCommandEntity;
-import de.vdw.it.hamqtt.devices.AbstractAvailabilityEntity;
-import de.vdw.it.hamqtt.devices.entities.Switch;
 import de.vdw.it.hamqtt.utils.TopicUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -19,7 +17,7 @@ import java.util.stream.Collectors;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class CommandService {
   ConfigGenerator configGenerator;
-  
+
   List<ICommandListener> commandListeners = new LinkedList<>();
 
   Map<String, List<ICommandListener>> topicsMap = new HashMap<>();
@@ -34,7 +32,7 @@ public class CommandService {
     topicsMap.clear();
 
     // Reduce device to entities
-    Map<ICommandListener, List<AbstractAvailabilityEntity>> entityMap =
+    Map<ICommandListener, List<AbstractCommandEntity>> entityMap =
         commandListeners.stream()
             .collect(
                 Collectors.toMap(
@@ -43,6 +41,7 @@ public class CommandService {
                         cl.getDevices().stream()
                             .flatMap(device -> device.getAvailabilityEntityStream())
                             .filter(entity -> entity instanceof AbstractCommandEntity)
+                            .map(entity -> (AbstractCommandEntity) entity)
                             .collect(Collectors.toList())));
 
     // Switch assignment from listener -> Device -> Entity -> topic to topic -> Listener
@@ -52,15 +51,7 @@ public class CommandService {
             entry ->
                 // Filter entities by command topics
                 entry.getValue().stream()
-                    .map(entity -> (Switch) entity)
-                    .map(
-                        sSwitch -> {
-                          String fullTopic = this.configGenerator.getFullTopic(sSwitch);
-    
-                            String commandTopic = TopicUtils.removeRelativeTopic(sSwitch.getCommandTopic());
-
-                          return TopicUtils.buildTopic(fullTopic, commandTopic);
-                        })
+                    .map(this::getFullCommandTopic)
                     .map(
                         commandTopic ->
                             new AbstractMap.SimpleEntry<>(commandTopic, entry.getKey())))
@@ -80,5 +71,13 @@ public class CommandService {
               log.debug("Publish message to listener {}", listener);
               listener.received(topic, payload);
             });
+  }
+
+  private String getFullCommandTopic(AbstractCommandEntity commandEntity) {
+    String fullTopic = this.configGenerator.getFullTopic(commandEntity);
+
+    String commandTopic = TopicUtils.removeRelativeTopic(commandEntity.getCommandTopic());
+
+    return TopicUtils.buildTopic(fullTopic, commandTopic);
   }
 }
