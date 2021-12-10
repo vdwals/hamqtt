@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
+import java.util.Objects;
+
 @SuperBuilder
 @EqualsAndHashCode
 @ToString
@@ -22,11 +24,19 @@ public abstract class AbstractEntity {
    * connections must be present to identify the device.
    */
   @ToString.Exclude @EqualsAndHashCode.Exclude private Device device;
-  
+
   @JsonIgnore @NonNull private final String objectId;
 
   @JsonIgnore @EqualsAndHashCode.Exclude Object value;
 
   @JsonIgnore
   public abstract EntityClass getClassName();
+
+  public boolean setValue(Object value) {
+    boolean valueChanged = !Objects.equals(this.value, value);
+
+    this.value = value;
+
+    return valueChanged;
+  }
 }
