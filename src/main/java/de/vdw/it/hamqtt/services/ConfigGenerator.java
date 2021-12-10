@@ -1,6 +1,7 @@
 package de.vdw.it.hamqtt.services;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import de.vdw.it.hamqtt.devices.AbstractCommandEntity;
 import de.vdw.it.hamqtt.devices.AbstractEntity;
 import de.vdw.it.hamqtt.devices.Device;
 import de.vdw.it.hamqtt.devices.entities.RawEntity;
@@ -30,6 +31,14 @@ public class ConfigGenerator {
 
   String discoveryTopic;
 
+  public String getFullCommandTopic(AbstractCommandEntity commandEntity) {
+    String fullTopic = getFullTopic(commandEntity);
+
+    String commandTopic = TopicUtils.removeRelativeTopic(commandEntity.getCommandTopic());
+
+    return TopicUtils.buildTopic(fullTopic, commandTopic);
+  }
+
   public String getFullTopic(AbstractEntity entity) {
     return this.topicGeneratorService.getFullTopic(
         entity.getClassName().toString(), entity.getDevice().getNodeId());
@@ -45,8 +54,8 @@ public class ConfigGenerator {
 
   public Map<String, byte[]> getConfigs(Device device) {
     return device.getEntities().stream()
-                 .filter(entity -> !(entity instanceof RawEntity))
-                 .map(
+        .filter(entity -> !(entity instanceof RawEntity))
+        .map(
             entity -> {
               String topic = getConfigTopic(entity);
 
@@ -62,8 +71,8 @@ public class ConfigGenerator {
 
               return null;
             })
-                 .filter(Objects::nonNull)
-                 .collect(Collectors.toMap(Entry::getKey, Entry::getValue));
+        .filter(Objects::nonNull)
+        .collect(Collectors.toMap(Entry::getKey, Entry::getValue));
   }
 
   private String getConfigTopic(AbstractEntity config) {

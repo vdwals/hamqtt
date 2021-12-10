@@ -63,18 +63,8 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
 
   public void addDevice(Device device) {
     this.devices.add(device);
-    device
-        .getAvailabilityEntityStream()
-        .filter(entity -> entity.getClassName() == EntityClass.SWITCH)
-        .map(entity -> (Switch) entity)
-        .map(
-            switchEntity ->
-                TopicUtils.buildTopic(
-                    List.of(
-                        topicGenerator.getFullTopic(
-                            switchEntity.getClassName().toString(), device.getNodeId()),
-                        switchEntity.getObjectId(),
-                        TopicUtils.COMMAND_TOPIC)))
+    commandService
+        .getCommandTopicsFromDevice(device)
         .forEach(
             commandTopic -> {
               try {

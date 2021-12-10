@@ -2,6 +2,7 @@ package de.vdw.it.hamqtt.services;
 
 import de.vdw.it.hamqtt.ICommandListener;
 import de.vdw.it.hamqtt.devices.AbstractCommandEntity;
+import de.vdw.it.hamqtt.devices.Device;
 import de.vdw.it.hamqtt.utils.TopicUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +29,15 @@ public class CommandService {
     rebuildTopicMap();
   }
 
+  public Set<String> getCommandTopicsFromDevice(Device device) {
+    return device
+        .getAvailabilityEntityStream()
+        .filter(entity -> entity instanceof AbstractCommandEntity)
+        .map(entity -> (AbstractCommandEntity) entity)
+        .map(configGenerator::getFullCommandTopic)
+        .collect(Collectors.toSet());
+  }
+
   private void rebuildTopicMap() {
     topicsMap.clear();
 
@@ -51,7 +61,7 @@ public class CommandService {
             entry ->
                 // Filter entities by command topics
                 entry.getValue().stream()
-                    .map(this::getFullCommandTopic)
+                    .map(configGenerator::getFullCommandTopic)
                     .map(
                         commandTopic ->
                             new AbstractMap.SimpleEntry<>(commandTopic, entry.getKey())))
@@ -71,13 +81,5 @@ public class CommandService {
               log.debug("Publish message to listener {}", listener);
               listener.received(topic, payload);
             });
-  }
-
-  private String getFullCommandTopic(AbstractCommandEntity commandEntity) {
-    String fullTopic = this.configGenerator.getFullTopic(commandEntity);
-
-    String commandTopic = TopicUtils.removeRelativeTopic(commandEntity.getCommandTopic());
-
-    return TopicUtils.buildTopic(fullTopic, commandTopic);
   }
 }
