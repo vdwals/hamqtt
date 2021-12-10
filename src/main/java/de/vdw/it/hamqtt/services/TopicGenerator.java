@@ -14,11 +14,11 @@ import static de.vdw.it.hamqtt.utils.TopicUtils.buildTopic;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TopicGenerator {
 
-  public static String STATUS_TOPIC = "status";
+  public static final String STATUS_TOPIC = "status";
 
-  public static String DATA_TOPIC = "data";
+  public static final String DATA_TOPIC = "data";
 
-  static String NODES_TOPIC = "nodes";
+  static final String NODES_TOPIC = "nodes";
 
   String baseTopic;
 

@@ -7,6 +7,7 @@ import lombok.*;
 
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Builder
 @Value
@@ -47,7 +48,14 @@ public class Device {
   public void addAvailability(Availability availability) {
     this.defaultAvailabilities.add(availability);
 
-    entities.forEach(entity -> entity.addAvailability(availability));
+    getAvailabilityEntityStream().forEach(entity -> entity.addAvailability(availability));
+  }
+
+  @JsonIgnore
+  public Stream<AbstractAvailabilityEntity> getAvailabilityEntityStream() {
+    return entities.stream()
+        .filter(config -> config instanceof AbstractAvailabilityEntity)
+        .map(config -> (AbstractAvailabilityEntity) config);
   }
 
   public void addEntity(AbstractEntity entity) {
@@ -55,15 +63,19 @@ public class Device {
 
     // Set device and availability to attached entity
     entity.setDevice(this);
-    defaultAvailabilities.forEach(entity::addAvailability);
+    if (entity instanceof AbstractAvailabilityEntity availabilityEntity) {
+      defaultAvailabilities.forEach(availabilityEntity::addAvailability);
+    }
   }
-
-  public Optional<AbstractEntity> getEntityByObjectId(String objectId) {
+  
+  public Optional<AbstractEntity> getConfigByObjectId(String objectId) {
     return entities.stream().filter(entity -> entity.getObjectId().equals(objectId)).findFirst();
   }
 
-  public Optional<AbstractEntity> getEntityByUniqueId(String uniqueId) {
-    return entities.stream().filter(entity -> entity.getUniqueId().equals(uniqueId)).findFirst();
+  public Optional<AbstractAvailabilityEntity> getEntityByUniqueId(String uniqueId) {
+    return getAvailabilityEntityStream()
+        .filter(entity -> entity.getUniqueId().equals(uniqueId))
+        .findFirst();
   }
 
   public String getViaDevice() {
@@ -75,8 +87,10 @@ public class Device {
 
   @JsonIgnore
   public Map<String, Object> getEntityValues() {
-    return getEntities().stream()
+    return getAvailabilityEntityStream()
         .filter(entity -> entity.getValue() != null)
-        .collect(Collectors.toMap(AbstractEntity::getObjectId, AbstractEntity::getValue));
+        .collect(
+            Collectors.toMap(
+                AbstractAvailabilityEntity::getObjectId, AbstractAvailabilityEntity::getValue));
   }
 }

@@ -8,9 +8,8 @@ import de.vdw.it.hamqtt.availability.Availability;
 import de.vdw.it.hamqtt.availability.AvailabilityEnum;
 import de.vdw.it.hamqtt.devices.Device;
 import de.vdw.it.hamqtt.devices.EntityClass;
-import de.vdw.it.hamqtt.devices.binarySensor.BinarySensor;
-import de.vdw.it.hamqtt.devices.switches.Switch;
-import de.vdw.it.hamqtt.utils.TopicUtils;
+import de.vdw.it.hamqtt.devices.Payload;
+import de.vdw.it.hamqtt.devices.entities.BinarySensor;
 import eu.lestard.easydi.EasyDI;
 import lombok.AccessLevel;
 import lombok.Synchronized;
@@ -62,17 +61,8 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
 
   public void addDevice(Device device) {
     this.devices.add(device);
-    device.getEntities().stream()
-        .filter(entity -> entity.getClassName() == EntityClass.SWITCH)
-        .map(entity -> (Switch) entity)
-        .map(
-            switchEntity ->
-                TopicUtils.buildTopic(
-                    List.of(
-                        topicGenerator.getFullTopic(
-                            switchEntity.getClassName().toString(), device.getNodeId()),
-                        switchEntity.getObjectId(),
-                        TopicUtils.COMMAND_TOPIC)))
+    commandService
+        .getCommandTopicsFromDevice(device)
         .forEach(
             commandTopic -> {
               try {
@@ -165,7 +155,7 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
     serverDevice.addEntity(onlineSensor);
 
     this.devices.add(serverDevice);
-    onlineSensor.setValue(BinarySensor.Payload.ON.toString());
+    onlineSensor.setValue(Payload.ON);
 
     log.info(String.format("Sensor generated: %s", serverDevice));
   }

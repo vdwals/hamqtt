@@ -1,8 +1,9 @@
 package de.vdw.it.hamqtt;
 
-import de.vdw.it.hamqtt.devices.AbstractEntity;
+import de.vdw.it.hamqtt.devices.AbstractAvailabilityEntity;
 import de.vdw.it.hamqtt.devices.Device;
-import de.vdw.it.hamqtt.devices.binarySensor.BinarySensor;
+import de.vdw.it.hamqtt.devices.entities.BinarySensor;
+import de.vdw.it.hamqtt.devices.entities.Switch;
 import de.vdw.it.hamqtt.utils.JsonUtils;
 import de.vdw.it.hamqtt.utils.ServiceFactory;
 import picocli.CommandLine.ArgGroup;
@@ -120,14 +121,14 @@ public class App implements Callable<Integer> {
 
     this.entities.forEach(
         entity -> {
-          AbstractEntity entityDto = null;
+          AbstractAvailabilityEntity entityDto = null;
           switch (entity.type) {
             case "Binary_Sensor" -> entityDto = JsonUtils.jsonMapper.convertValue(entity.getAttributes(),
                                                                                   BinarySensor.class);
             case "Sensor" -> entityDto = JsonUtils.jsonMapper.convertValue(entity.getAttributes(),
-                                                                           de.vdw.it.hamqtt.devices.sensor.Sensor.class);
+                                                                           de.vdw.it.hamqtt.devices.entities.Sensor.class);
             case "Switch" -> entityDto = JsonUtils.jsonMapper.convertValue(entity.getAttributes(),
-                                                                           de.vdw.it.hamqtt.devices.switches.Switch.class);
+                                                                           Switch.class);
             default -> {
             }
           }
@@ -149,7 +150,7 @@ public class App implements Callable<Integer> {
     this.values.forEach(
         (objectId, value) -> {
           Device entityGroup = objectIdDeviceMap.get(objectId);
-          entityGroup.getEntityByObjectId(objectId).ifPresent(entity -> entity.setValue(value));
+          entityGroup.getConfigByObjectId(objectId).ifPresent(entity -> entity.setValue(value));
         });
 
     s.publishValues();
