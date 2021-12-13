@@ -21,7 +21,7 @@ public class Settings {
 
   @NonNull String mqttUsername;
 
-  @Builder.Default @NonNull char[] mqttPassword = new char[0];
+  @Builder.Default char[] mqttPassword = new char[0];
 
   public String getBaseTopic() {
     return ObjectUtils.firstNonNull(this.baseTopic, this.sensorName, this.discoveryTopic);

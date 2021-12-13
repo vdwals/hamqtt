@@ -5,6 +5,9 @@ import de.vdw.it.hamqtt.Settings;
 import de.vdw.it.hamqtt.services.MqttService;
 import lombok.experimental.UtilityClass;
 import org.apache.commons.lang3.StringUtils;
+import org.eclipse.paho.client.mqttv3.MqttException;
+
+import java.io.IOException;
 
 @UtilityClass
 public class ServiceFactory {
@@ -30,7 +33,7 @@ public class ServiceFactory {
       char[] mqttPassword,
       String baseTopic,
       String discoveryTopic,
-      String sensorName) {
+      String sensorName) throws IOException, MqttException {
     Settings.SettingsBuilder settingsBuilder = Settings.builder().mqttHost(mqttHost);
     if (StringUtils.isNotBlank(baseTopic)) {
       settingsBuilder.baseTopic(baseTopic);
@@ -51,6 +54,6 @@ public class ServiceFactory {
       settingsBuilder.mqttPassword(mqttPassword);
     }
 
-    return new MqttService(settingsBuilder.build());
+    return new MqttService(settingsBuilder.build(), null);
   }
 }

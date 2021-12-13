@@ -1,26 +1,45 @@
 package de.vdw.it.hamqtt.services;
 
 import de.vdw.it.hamqtt.ICommandListener;
+import de.vdw.it.hamqtt.commands.ClientCommand;
 import de.vdw.it.hamqtt.devices.AbstractCommandEntity;
 import de.vdw.it.hamqtt.devices.Device;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import lombok.extern.slf4j.Slf4j;
+import lombok.extern.log4j.Log4j2;
 import org.apache.commons.collections4.CollectionUtils;
+import org.javalite.async.Async;
+import org.javalite.async.CommandListener;
+import org.javalite.async.QueueConfig;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.*;
 import java.util.stream.Collectors;
 
-@Slf4j
+@Log4j2
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class CommandService {
+  static String COMMAND_QUEUE = "COMMAND_QUEUE";
+
+  Async async;
   ConfigGenerator configGenerator;
 
   List<ICommandListener> commandListeners = new LinkedList<>();
 
   Map<String, List<ICommandListener>> topicsMap = new HashMap<>();
+
+  public CommandService(ConfigGenerator configGenerator) throws IOException {
+    this.configGenerator = configGenerator;
+
+    // Build async service
+    String filePath = Files.createTempDirectory("cl").toFile().getCanonicalPath();
+
+    async = new Async(filePath, false, new QueueConfig(COMMAND_QUEUE, new CommandListener(), 0));
+    async.start();
+  }
 
   public void addCommandListener(ICommandListener commandListener) {
     commandListeners.add(commandListener);
@@ -29,7 +48,9 @@ public class CommandService {
   }
 
   public Set<String> getCommandTopicsFromDevice(Device device) {
-    if (device == null) return Collections.emptySet();
+    if (device == null) {
+      return Collections.emptySet();
+    }
     return device
         .getAvailabilityEntityStream()
         .filter(entity -> entity instanceof AbstractCommandEntity)
@@ -75,11 +96,8 @@ public class CommandService {
   }
 
   public void commandReceived(String topic, byte[] payload) {
-    CollectionUtils.emptyIfNull(topicsMap.get(topic))
-        .forEach(
-            listener -> {
-              log.debug("Publish message to listener {}", listener);
-              listener.received(topic, payload);
-            });
+    rebuildTopicMap();
+
+    async.send(COMMAND_QUEUE, new ClientCommand(topicsMap, topic, payload));
   }
 }

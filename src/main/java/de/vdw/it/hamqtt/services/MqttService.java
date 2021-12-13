@@ -6,47 +6,76 @@ import de.vdw.it.hamqtt.IMqttUpdateListener;
 import de.vdw.it.hamqtt.Settings;
 import de.vdw.it.hamqtt.availability.Availability;
 import de.vdw.it.hamqtt.availability.AvailabilityEnum;
+import de.vdw.it.hamqtt.commands.MqttCommand;
 import de.vdw.it.hamqtt.devices.Device;
 import de.vdw.it.hamqtt.devices.Payload;
 import de.vdw.it.hamqtt.devices.entities.BinarySensor;
 import eu.lestard.easydi.EasyDI;
 import lombok.AccessLevel;
-import lombok.Synchronized;
 import lombok.experimental.FieldDefaults;
-import lombok.extern.slf4j.Slf4j;
+import lombok.experimental.NonFinal;
+import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
 import org.eclipse.paho.client.mqttv3.*;
+import org.javalite.async.Async;
+import org.javalite.async.CommandListener;
+import org.javalite.async.QueueConfig;
 
-import java.nio.charset.StandardCharsets;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
-@FieldDefaults(level = AccessLevel.PRIVATE)
-@Slf4j
+@Log4j2
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class MqttService implements HomeAssistantMQTTService, IMqttMessageListener {
-  final Settings settings;
+  static String CONFIG_QUEUE = "CONFIG_MESSAGE", VALUE_QUEUE = "VALUE_MESSAGES";
 
-  final TopicGenerator topicGenerator;
-  final ValueGenerator valueGenerator;
-  final ConfigGenerator configGenerator;
-  final CommandService commandService;
+  Settings settings;
 
-  final List<IMqttUpdateListener> listener = new LinkedList<>();
+  TopicGenerator topicGenerator;
+  ValueGenerator valueGenerator;
+  ConfigGenerator configGenerator;
+  CommandService commandService;
 
-  final MqttConnectOptions options = new MqttConnectOptions();
+  List<IMqttUpdateListener> listener = new LinkedList<>();
+
+  MqttConnectOptions options = new MqttConnectOptions();
+
+  Async async;
 
   MqttClient mqtt;
 
-  Availability serverAvailability;
+  @NonFinal Availability serverAvailability;
 
-  final List<Device> devices = new LinkedList<>();
+  List<Device> devices = new LinkedList<>();
 
-  public MqttService(Settings settings) {
+  public MqttService(Settings settings, EasyDI easyDI) throws IOException, MqttException {
     this.settings = settings;
 
-    EasyDI easyDI = new EasyDI();
+    // Build async service
+    String filePath = Files.createTempDirectory("async").toFile().getCanonicalPath();
+
+    async =
+        new Async(
+            filePath,
+            false,
+            new QueueConfig(CONFIG_QUEUE, new CommandListener(), 2),
+            new QueueConfig(VALUE_QUEUE, new CommandListener(), 2));
+    async.start();
+
+    // Build mqtt service
+    this.mqtt =
+        new MqttClient(
+            String.format("tcp://%s:%s", this.settings.getMqttHost(), this.settings.getMqttPort()),
+            this.settings.getSensorName());
+    this.mqtt.setCallback(this);
+
+    //
+    if (easyDI == null) {
+      easyDI = new EasyDI();
+    }
 
     topicGenerator = new TopicGenerator(settings.getBaseTopic());
     easyDI.bindInstance(TopicGenerator.class, topicGenerator);
@@ -92,23 +121,12 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
           this.serverAvailability.getTopic(), AvailabilityEnum.OFFLINE.toBytes(), 0, true);
     }
 
-    try {
-      this.mqtt =
-          new MqttClient(
-              String.format(
-                  "tcp://%s:%s", this.settings.getMqttHost(), this.settings.getMqttPort()),
-              this.settings.getSensorName());
-      this.mqtt.setCallback(this);
+    reconnect();
 
-      reconnect();
+    publishConfigs();
+    publishValues();
 
-      publishConfigs();
-      publishValues();
-
-      listener.forEach(IMqttUpdateListener::connected);
-    } catch (MqttException e) {
-      log.error(e.getMessage(), e);
-    }
+    listener.forEach(IMqttUpdateListener::connected);
   }
 
   private void reconnect() {
@@ -202,34 +220,7 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
                     Map.Entry::getKey,
                     Collectors.mapping(Map.Entry::getValue, Collectors.toSet())));
 
-    publishMessageWhileNoError(messages, true);
-  }
-
-  @Synchronized
-  private void publishMessageWhileNoError(Map<String, Set<byte[]>> messages, boolean retain) {
-    log.debug("Publishing {} messages to {} topics.", messages.values().size(), messages.size());
-
-    AtomicInteger counter = new AtomicInteger();
-
-    messages.forEach(
-        (topic, messageSet) ->
-            messageSet.forEach(
-                message -> {
-                  String messageString = new String(message, StandardCharsets.UTF_8);
-                  if (messageString.length() > 255) {
-                    log.warn("Message exceeds limit of 255 characters {}", messageString);
-                  }
-
-                  try {
-
-                    log.debug("Publishing message {}", counter.get());
-                    this.mqtt.publish(topic, message, 0, retain);
-                    log.debug("Message published: {}", counter.getAndIncrement());
-
-                  } catch (MqttException e) {
-                    log.error(e.getMessage(), e);
-                  }
-                }));
+    async.send(CONFIG_QUEUE, new MqttCommand(messages, mqtt, true));
   }
 
   public void publishValues() {
@@ -249,6 +240,6 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
                     Map.Entry::getKey,
                     Collectors.mapping(Map.Entry::getValue, Collectors.toSet())));
 
-    publishMessageWhileNoError(messages, retain);
+    async.send(VALUE_QUEUE, new MqttCommand(messages, mqtt, retain));
   }
 }
