@@ -33,7 +33,7 @@ public class ServiceFactory {
       char[] mqttPassword,
       String baseTopic,
       String discoveryTopic,
-      String sensorName) throws IOException, MqttException {
+      String sensorName) throws MqttException {
     Settings.SettingsBuilder settingsBuilder = Settings.builder().mqttHost(mqttHost);
     if (StringUtils.isNotBlank(baseTopic)) {
       settingsBuilder.baseTopic(baseTopic);

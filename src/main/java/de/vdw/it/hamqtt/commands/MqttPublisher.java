@@ -1,11 +1,9 @@
 package de.vdw.it.hamqtt.commands;
 
-import lombok.EqualsAndHashCode;
 import lombok.Value;
 import lombok.extern.log4j.Log4j2;
 import org.eclipse.paho.client.mqttv3.MqttClient;
 import org.eclipse.paho.client.mqttv3.MqttException;
-import org.javalite.async.Command;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
