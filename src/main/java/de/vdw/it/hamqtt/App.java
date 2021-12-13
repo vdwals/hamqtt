@@ -6,16 +6,17 @@ import de.vdw.it.hamqtt.devices.entities.BinarySensor;
 import de.vdw.it.hamqtt.devices.entities.Switch;
 import de.vdw.it.hamqtt.utils.JsonUtils;
 import de.vdw.it.hamqtt.utils.ServiceFactory;
+import org.eclipse.paho.client.mqttv3.MqttException;
 import picocli.CommandLine.ArgGroup;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
 
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Callable;
 
-@SuppressWarnings("unused")
 public class App implements Callable<Integer> {
 
   private static class Sensor {
@@ -103,7 +104,7 @@ public class App implements Callable<Integer> {
   Map<String, String> values;
 
   @Override
-  public Integer call() {
+  public Integer call() throws IOException, MqttException {
     HomeAssistantMQTTService s =
         ServiceFactory.createHomeAssistantMQTTService(
             this.mqttHost,

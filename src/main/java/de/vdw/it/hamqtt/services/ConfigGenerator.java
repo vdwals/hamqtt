@@ -10,7 +10,7 @@ import de.vdw.it.hamqtt.utils.TopicUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import lombok.extern.slf4j.Slf4j;
+import lombok.extern.log4j.Log4j2;
 
 import javax.inject.Singleton;
 import java.nio.charset.StandardCharsets;
@@ -20,7 +20,7 @@ import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-@Slf4j
+@Log4j2
 @Singleton
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)

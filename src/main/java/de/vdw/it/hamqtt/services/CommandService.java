@@ -1,20 +1,19 @@
 package de.vdw.it.hamqtt.services;
 
 import de.vdw.it.hamqtt.ICommandListener;
+import de.vdw.it.hamqtt.commands.CommandListenerInformer;
 import de.vdw.it.hamqtt.devices.AbstractCommandEntity;
 import de.vdw.it.hamqtt.devices.Device;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.collections4.CollectionUtils;
-
+import lombok.extern.log4j.Log4j2;
 import java.util.*;
 import java.util.stream.Collectors;
 
-@Slf4j
-@RequiredArgsConstructor
+@Log4j2
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@RequiredArgsConstructor
 public class CommandService {
   ConfigGenerator configGenerator;
 
@@ -29,7 +28,9 @@ public class CommandService {
   }
 
   public Set<String> getCommandTopicsFromDevice(Device device) {
-    if (device == null) return Collections.emptySet();
+    if (device == null) {
+      return Collections.emptySet();
+    }
     return device
         .getAvailabilityEntityStream()
         .filter(entity -> entity instanceof AbstractCommandEntity)
@@ -75,11 +76,8 @@ public class CommandService {
   }
 
   public void commandReceived(String topic, byte[] payload) {
-    CollectionUtils.emptyIfNull(topicsMap.get(topic))
-        .forEach(
-            listener -> {
-              log.debug("Publish message to listener {}", listener);
-              listener.received(topic, payload);
-            });
+    rebuildTopicMap();
+
+    new Thread(() -> new CommandListenerInformer(topicsMap, topic, payload)).start();
   }
 }
