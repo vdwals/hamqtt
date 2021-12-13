@@ -30,7 +30,8 @@ import java.util.stream.Collectors;
 @Log4j2
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class MqttService implements HomeAssistantMQTTService, IMqttMessageListener {
-  static String CONFIG_QUEUE = "CONFIG_MESSAGE", VALUE_QUEUE = "VALUE_MESSAGES";
+  static final String CONFIG_QUEUE = "CONFIG_MESSAGE";
+  static final String VALUE_QUEUE  = "VALUE_MESSAGES";
 
   Settings settings;
 

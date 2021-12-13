@@ -1,7 +1,7 @@
 package de.vdw.it.hamqtt.commands;
 
+import lombok.EqualsAndHashCode;
 import lombok.Value;
-import lombok.experimental.NonFinal;
 import lombok.extern.log4j.Log4j2;
 import org.eclipse.paho.client.mqttv3.MqttClient;
 import org.eclipse.paho.client.mqttv3.MqttException;
@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
+@EqualsAndHashCode(callSuper = false)
 @Value
 @Log4j2
 public class MqttCommand extends Command {

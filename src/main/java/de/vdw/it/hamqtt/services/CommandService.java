@@ -8,7 +8,6 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
-import org.apache.commons.collections4.CollectionUtils;
 import org.javalite.async.Async;
 import org.javalite.async.CommandListener;
 import org.javalite.async.QueueConfig;
@@ -22,7 +21,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class CommandService {
-  static String COMMAND_QUEUE = "COMMAND_QUEUE";
+  static final String COMMAND_QUEUE = "COMMAND_QUEUE";
 
   Async async;
   ConfigGenerator configGenerator;

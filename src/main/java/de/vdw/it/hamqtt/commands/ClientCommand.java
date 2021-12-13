@@ -1,19 +1,16 @@
 package de.vdw.it.hamqtt.commands;
 
 import de.vdw.it.hamqtt.ICommandListener;
+import lombok.EqualsAndHashCode;
 import lombok.Value;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.collections4.CollectionUtils;
-import org.eclipse.paho.client.mqttv3.MqttClient;
-import org.eclipse.paho.client.mqttv3.MqttException;
 import org.javalite.async.Command;
 
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.atomic.AtomicInteger;
 
+@EqualsAndHashCode(callSuper = false)
 @Value
 @Log4j2
 public class ClientCommand extends Command {
