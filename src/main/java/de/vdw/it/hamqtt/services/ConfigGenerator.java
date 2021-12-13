@@ -40,8 +40,7 @@ public class ConfigGenerator {
   }
 
   public String getFullTopic(AbstractEntity entity) {
-    return this.topicGeneratorService.getFullTopic(
-        entity.getClassName().toString(), entity.getDevice().getNodeId());
+    return this.topicGeneratorService.getFullTopic(entity.getDevice().getNodeId());
   }
 
   private String getConfigJson(AbstractEntity entity) throws JsonProcessingException {

@@ -7,7 +7,6 @@ import de.vdw.it.hamqtt.Settings;
 import de.vdw.it.hamqtt.availability.Availability;
 import de.vdw.it.hamqtt.availability.AvailabilityEnum;
 import de.vdw.it.hamqtt.devices.Device;
-import de.vdw.it.hamqtt.devices.EntityClass;
 import de.vdw.it.hamqtt.devices.Payload;
 import de.vdw.it.hamqtt.devices.entities.BinarySensor;
 import eu.lestard.easydi.EasyDI;
@@ -132,8 +131,7 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
 
   private void buildServerSensor() {
     String nodeId = "ha-mqtt-server";
-    String availabilityTopic =
-        this.topicGenerator.getFullAvailabilityTopic(EntityClass.BINARY_SENSOR.toString(), nodeId);
+    String availabilityTopic = this.topicGenerator.getFullAvailabilityTopic(nodeId);
 
     serverAvailability = Availability.builder().topic(availabilityTopic).build();
 

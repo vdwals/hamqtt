@@ -29,6 +29,7 @@ public class CommandService {
   }
 
   public Set<String> getCommandTopicsFromDevice(Device device) {
+    if (device == null) return Collections.emptySet();
     return device
         .getAvailabilityEntityStream()
         .filter(entity -> entity instanceof AbstractCommandEntity)
