@@ -1,30 +1,39 @@
 package de.vdw.it.hamqtt.services;
 
 import de.vdw.it.hamqtt.ICommandListener;
-import de.vdw.it.hamqtt.commands.CommandListenerInformer;
 import de.vdw.it.hamqtt.devices.AbstractCommandEntity;
 import de.vdw.it.hamqtt.devices.Device;
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
-import lombok.experimental.FieldDefaults;
-import lombok.extern.log4j.Log4j2;
+import lombok.Value;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
+
+import javax.inject.Singleton;
 import java.util.*;
 import java.util.stream.Collectors;
 
-@Log4j2
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-@RequiredArgsConstructor
+@Slf4j
+@Value
+@Singleton
 public class CommandService {
+
+  public void commandReceived(String topic, byte[] payload) {
+    Map<String, List<ICommandListener>> topicMap = getTopicMap();
+
+    CollectionUtils.emptyIfNull(topicMap.get(topic))
+        .forEach(
+            listener -> {
+              log.debug("Publish message to listener.");
+              log.trace("Listener: {}", listener);
+              listener.received(topic, payload);
+            });
+  }
+
   ConfigGenerator configGenerator;
 
   List<ICommandListener> commandListeners = new LinkedList<>();
 
-  Map<String, List<ICommandListener>> topicsMap = new HashMap<>();
-
   public void addCommandListener(ICommandListener commandListener) {
     commandListeners.add(commandListener);
-
-    rebuildTopicMap();
   }
 
   public Set<String> getCommandTopicsFromDevice(Device device) {
@@ -39,8 +48,8 @@ public class CommandService {
         .collect(Collectors.toSet());
   }
 
-  private void rebuildTopicMap() {
-    topicsMap.clear();
+  public Map<String, List<ICommandListener>> getTopicMap() {
+    Map<String, List<ICommandListener>> topicsMap = new HashMap<>();
 
     // Reduce device to entities
     Map<ICommandListener, List<AbstractCommandEntity>> entityMap =
@@ -73,11 +82,7 @@ public class CommandService {
 
               topicsMap.get(entry.getKey()).add(entry.getValue());
             });
-  }
 
-  public void commandReceived(String topic, byte[] payload) {
-    rebuildTopicMap();
-
-    new Thread(() -> new CommandListenerInformer(topicsMap, topic, payload)).start();
+    return topicsMap;
   }
 }

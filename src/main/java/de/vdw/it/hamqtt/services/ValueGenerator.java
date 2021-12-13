@@ -7,23 +7,21 @@ import de.vdw.it.hamqtt.devices.Device;
 import de.vdw.it.hamqtt.utils.JsonUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import lombok.Value;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Singleton;
 import java.nio.charset.StandardCharsets;
-import java.util.AbstractMap;
+import java.util.*;
 import java.util.AbstractMap.SimpleEntry;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Map.Entry;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
-@Log4j2
-@RequiredArgsConstructor
+@Slf4j
+@Value
 @Singleton
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ValueGenerator {
   TopicGenerator topicGenerator;
 
@@ -77,5 +75,15 @@ public class ValueGenerator {
         .map(this::createValueEntry)
         .filter(Objects::nonNull)
         .collect(Collectors.toMap(Entry::getKey, Entry::getValue));
+  }
+
+  public Map<String, Set<byte[]>> getValueMessages(Collection<Device> devices) {
+    return devices.stream()
+        .map(this::getValues)
+        .map(Map::entrySet)
+        .flatMap(Set::stream)
+        .collect(
+            Collectors.groupingBy(
+                Map.Entry::getKey, Collectors.mapping(Map.Entry::getValue, Collectors.toSet())));
   }
 }

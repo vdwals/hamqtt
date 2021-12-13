@@ -1,6 +1,7 @@
 package de.vdw.it.hamqtt.services;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import de.vdw.it.hamqtt.Settings;
 import de.vdw.it.hamqtt.devices.AbstractCommandEntity;
 import de.vdw.it.hamqtt.devices.AbstractEntity;
 import de.vdw.it.hamqtt.devices.Device;
@@ -8,28 +9,29 @@ import de.vdw.it.hamqtt.devices.entities.RawEntity;
 import de.vdw.it.hamqtt.utils.JsonUtils;
 import de.vdw.it.hamqtt.utils.TopicUtils;
 import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Singleton;
 import java.nio.charset.StandardCharsets;
-import java.util.AbstractMap;
-import java.util.Map;
+import java.util.*;
 import java.util.Map.Entry;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
-@Log4j2
-@Singleton
-@RequiredArgsConstructor
+@Slf4j
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@Singleton
 public class ConfigGenerator {
   static final String CONFIG_TOPIC = "config";
 
   TopicGenerator topicGeneratorService;
 
   String discoveryTopic;
+
+  public ConfigGenerator(Settings settings, TopicGenerator topicGeneratorService) {
+    this.topicGeneratorService = topicGeneratorService;
+    this.discoveryTopic = settings.getDiscoveryTopic();
+  }
 
   public String getFullCommandTopic(AbstractCommandEntity commandEntity) {
     String fullTopic = getFullTopic(commandEntity);
@@ -72,6 +74,16 @@ public class ConfigGenerator {
             })
         .filter(Objects::nonNull)
         .collect(Collectors.toMap(Entry::getKey, Entry::getValue));
+  }
+
+  public Map<String, Set<byte[]>> getConfigMessages(Collection<Device> devices) {
+    return devices.stream()
+        .map(this::getConfigs)
+        .map(Map::entrySet)
+        .flatMap(Set::stream)
+        .collect(
+            Collectors.groupingBy(
+                Map.Entry::getKey, Collectors.mapping(Map.Entry::getValue, Collectors.toSet())));
   }
 
   private String getConfigTopic(AbstractEntity config) {

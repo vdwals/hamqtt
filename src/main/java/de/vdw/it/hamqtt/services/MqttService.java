@@ -1,48 +1,51 @@
 package de.vdw.it.hamqtt.services;
 
-import de.vdw.it.hamqtt.ICommandListener;
-import de.vdw.it.hamqtt.HomeAssistantMQTTService;
 import de.vdw.it.hamqtt.IMqttUpdateListener;
 import de.vdw.it.hamqtt.Settings;
 import de.vdw.it.hamqtt.availability.Availability;
 import de.vdw.it.hamqtt.availability.AvailabilityEnum;
-import de.vdw.it.hamqtt.commands.MqttPublisher;
 import de.vdw.it.hamqtt.devices.Device;
-import de.vdw.it.hamqtt.devices.Payload;
-import de.vdw.it.hamqtt.devices.entities.BinarySensor;
-import eu.lestard.easydi.EasyDI;
 import lombok.AccessLevel;
+import lombok.Setter;
+import lombok.Value;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.eclipse.paho.client.mqttv3.*;
+
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
+import java.util.concurrent.atomic.AtomicInteger;
 
-@Log4j2
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class MqttService implements HomeAssistantMQTTService, IMqttMessageListener {
+@Slf4j
+@Value
+public class MqttService implements IMqttMessageListener, MqttCallback {
   Settings settings;
 
-  TopicGenerator topicGenerator;
   ValueGenerator valueGenerator;
   ConfigGenerator configGenerator;
   CommandService commandService;
 
-  List<IMqttUpdateListener> listener = new LinkedList<>();
+  Set<IMqttUpdateListener> listener = new HashSet<>();
 
   MqttConnectOptions options = new MqttConnectOptions();
 
   MqttClient mqtt;
 
-  @NonFinal Availability serverAvailability;
+  @NonFinal @Setter Availability serverAvailability;
 
-  List<Device> devices = new LinkedList<>();
-
-  public MqttService(Settings settings, EasyDI easyDI) throws MqttException {
+  public MqttService(
+      Settings settings,
+      ValueGenerator valueGenerator,
+      ConfigGenerator configGenerator,
+      CommandService commandService)
+      throws MqttException {
     this.settings = settings;
+    this.valueGenerator = valueGenerator;
+    this.configGenerator = configGenerator;
+    this.commandService = commandService;
 
     // Build mqtt service
     this.mqtt =
@@ -50,39 +53,6 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
             String.format("tcp://%s:%s", this.settings.getMqttHost(), this.settings.getMqttPort()),
             this.settings.getSensorName());
     this.mqtt.setCallback(this);
-
-    //
-    if (easyDI == null) {
-      easyDI = new EasyDI();
-    }
-
-    topicGenerator = new TopicGenerator(settings.getBaseTopic());
-    easyDI.bindInstance(TopicGenerator.class, topicGenerator);
-
-    configGenerator = new ConfigGenerator(topicGenerator, settings.getDiscoveryTopic());
-    easyDI.bindInstance(ConfigGenerator.class, configGenerator);
-
-    valueGenerator = easyDI.getInstance(ValueGenerator.class);
-    commandService = easyDI.getInstance(CommandService.class);
-  }
-
-  public void addDevice(Device device) {
-    this.devices.add(device);
-    commandService
-        .getCommandTopicsFromDevice(device)
-        .forEach(
-            commandTopic -> {
-              try {
-                log.info("Subscribing to topic {} for device {}", commandTopic, device);
-                mqtt.subscribe(commandTopic, this);
-              } catch (MqttException e) {
-                log.error("Could not subscribe to topic: " + commandTopic, e);
-              }
-            });
-  }
-
-  public void addCommandListener(ICommandListener commandListener) {
-    commandService.addCommandListener(commandListener);
   }
 
   public void addListener(IMqttUpdateListener mqttUpdateListener) {
@@ -90,20 +60,17 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
   }
 
   public void connect() {
-    buildServerSensor();
-
     if (StringUtils.isNotBlank(this.settings.getMqttUsername())
         && this.settings.getMqttPassword().length > 0) {
       options.setUserName(this.settings.getMqttUsername());
       options.setPassword(this.settings.getMqttPassword());
-      options.setWill(
-          this.serverAvailability.getTopic(), AvailabilityEnum.OFFLINE.toBytes(), 0, true);
+      if (serverAvailability != null) {
+        options.setWill(
+            this.serverAvailability.getTopic(), AvailabilityEnum.OFFLINE.toBytes(), 0, true);
+      }
     }
 
     reconnect();
-
-    publishConfigs();
-    publishValues();
 
     listener.forEach(IMqttUpdateListener::connected);
   }
@@ -124,35 +91,6 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
               },
               TimeUnit.SECONDS.toMillis(30));
     }
-  }
-
-  private void buildServerSensor() {
-    String nodeId = "ha-mqtt-server";
-    String availabilityTopic = this.topicGenerator.getFullAvailabilityTopic(nodeId);
-
-    serverAvailability = Availability.builder().topic(availabilityTopic).build();
-
-    Device serverDevice =
-        Device.builder()
-            .name("HA-MQTT-Server")
-            .swVersion("3.1.0")
-            .nodeId(nodeId)
-            .defaultAvailability(serverAvailability)
-            .build();
-
-    BinarySensor onlineSensor =
-        BinarySensor.builder()
-            .name(this.settings.getSensorName())
-            .deviceClass(BinarySensor.DeviceClass.connectivity)
-            .objectId("ha-mqtt-server_" + this.settings.getSensorName())
-            .build();
-
-    serverDevice.addEntity(onlineSensor);
-
-    this.devices.add(serverDevice);
-    onlineSensor.setValue(Payload.ON);
-
-    log.info(String.format("Sensor generated: %s", serverDevice));
   }
 
   @Override
@@ -186,39 +124,52 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
     commandService.commandReceived(topic, message.getPayload());
   }
 
-  public void publishConfigs() {
-    log.debug("Publishing configs of {} devices.", devices.size());
+  public void publishConfigs(Collection<Device> devices) {
+    Map<String, Set<byte[]>> configMessages = configGenerator.getConfigMessages(devices);
 
-    Map<String, Set<byte[]>> messages =
-        this.devices.stream()
-            .map(this.configGenerator::getConfigs)
-            .map(Map::entrySet)
-            .flatMap(Set::stream)
-            .collect(
-                Collectors.groupingBy(
-                    Map.Entry::getKey,
-                    Collectors.mapping(Map.Entry::getValue, Collectors.toSet())));
-
-    new Thread(() -> new MqttPublisher(messages, mqtt, true)).start();
+    publish(configMessages, true);
   }
 
-  public void publishValues() {
-    publishValues(false);
+  public void publish(Map<String, Set<byte[]>> messages, boolean retain) {
+    if (!mqtt.isConnected()) {
+      reconnect();
+    }
+    log.debug("Publishing {} messages to {} topics.", messages.values().size(), messages.size());
+
+    AtomicInteger counter = new AtomicInteger();
+
+    messages.forEach(
+        (topic, messageSet) ->
+            messageSet.forEach(
+                message -> {
+                  String messageString = new String(message, StandardCharsets.UTF_8);
+                  if (messageString.length() > 255) {
+                    log.warn("Message exceeds limit of 255 characters {}", messageString);
+                  }
+
+                  try {
+
+                    log.trace("Publishing message {}", counter.get());
+                    this.mqtt.publish(topic, message, 0, retain);
+                    log.trace("Message published: {}", counter.getAndIncrement());
+
+                  } catch (MqttException e) {
+                    log.error(e.getMessage(), e);
+                  }
+                }));
   }
 
-  public void publishValues(boolean retain) {
-    log.debug("Publishing values of {} devices.", devices.size());
+  public void publishValues(Collection<Device> devices) {
+    Map<String, Set<byte[]>> messages = this.valueGenerator.getValueMessages(devices);
 
-    Map<String, Set<byte[]>> messages =
-        this.devices.stream()
-            .map(this.valueGenerator::getValues)
-            .map(Map::entrySet)
-            .flatMap(Set::stream)
-            .collect(
-                Collectors.groupingBy(
-                    Map.Entry::getKey,
-                    Collectors.mapping(Map.Entry::getValue, Collectors.toSet())));
+    publish(messages, false);
+  }
 
-    new Thread(() -> new MqttPublisher(messages, mqtt, retain)).start();
+  public void subscribe(String commandTopic) {
+    try {
+      mqtt.subscribe(commandTopic, this);
+    } catch (MqttException e) {
+      log.error(e.getMessage(), e);
+    }
   }
 }
