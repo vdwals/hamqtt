@@ -6,7 +6,7 @@ import de.vdw.it.hamqtt.IMqttUpdateListener;
 import de.vdw.it.hamqtt.Settings;
 import de.vdw.it.hamqtt.availability.Availability;
 import de.vdw.it.hamqtt.availability.AvailabilityEnum;
-import de.vdw.it.hamqtt.commands.MqttCommand;
+import de.vdw.it.hamqtt.commands.MqttPublisher;
 import de.vdw.it.hamqtt.devices.Device;
 import de.vdw.it.hamqtt.devices.Payload;
 import de.vdw.it.hamqtt.devices.entities.BinarySensor;
@@ -17,12 +17,6 @@ import lombok.experimental.NonFinal;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
 import org.eclipse.paho.client.mqttv3.*;
-import org.javalite.async.Async;
-import org.javalite.async.CommandListener;
-import org.javalite.async.QueueConfig;
-
-import java.io.IOException;
-import java.nio.file.Files;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -30,9 +24,6 @@ import java.util.stream.Collectors;
 @Log4j2
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class MqttService implements HomeAssistantMQTTService, IMqttMessageListener {
-  static final String CONFIG_QUEUE = "CONFIG_MESSAGE";
-  static final String VALUE_QUEUE  = "VALUE_MESSAGES";
-
   Settings settings;
 
   TopicGenerator topicGenerator;
@@ -44,27 +35,14 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
 
   MqttConnectOptions options = new MqttConnectOptions();
 
-  Async async;
-
   MqttClient mqtt;
 
   @NonFinal Availability serverAvailability;
 
   List<Device> devices = new LinkedList<>();
 
-  public MqttService(Settings settings, EasyDI easyDI) throws IOException, MqttException {
+  public MqttService(Settings settings, EasyDI easyDI) throws MqttException {
     this.settings = settings;
-
-    // Build async service
-    String filePath = Files.createTempDirectory("async").toFile().getCanonicalPath();
-
-    async =
-        new Async(
-            filePath,
-            false,
-            new QueueConfig(CONFIG_QUEUE, new CommandListener(), 2),
-            new QueueConfig(VALUE_QUEUE, new CommandListener(), 2));
-    async.start();
 
     // Build mqtt service
     this.mqtt =
@@ -221,7 +199,7 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
                     Map.Entry::getKey,
                     Collectors.mapping(Map.Entry::getValue, Collectors.toSet())));
 
-    async.send(CONFIG_QUEUE, new MqttCommand(messages, mqtt, true));
+    new Thread(() -> new MqttPublisher(messages, mqtt, true)).start();
   }
 
   public void publishValues() {
@@ -241,6 +219,6 @@ public class MqttService implements HomeAssistantMQTTService, IMqttMessageListen
                     Map.Entry::getKey,
                     Collectors.mapping(Map.Entry::getValue, Collectors.toSet())));
 
-    async.send(VALUE_QUEUE, new MqttCommand(messages, mqtt, retain));
+    new Thread(() -> new MqttPublisher(messages, mqtt, retain)).start();
   }
 }

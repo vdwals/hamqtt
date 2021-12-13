@@ -10,16 +10,15 @@ import org.javalite.async.Command;
 import java.util.List;
 import java.util.Map;
 
-@EqualsAndHashCode(callSuper = false)
 @Value
 @Log4j2
-public class ClientCommand extends Command {
+public class CommandListenerInformer implements Runnable {
   Map<String, List<ICommandListener>> topicsMap;
   String topic;
   byte[] payload;
 
   @Override
-  public void execute() {
+  public void run() {
     CollectionUtils.emptyIfNull(topicsMap.get(topic))
         .forEach(
             listener -> {

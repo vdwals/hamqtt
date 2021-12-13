@@ -12,16 +12,15 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
-@EqualsAndHashCode(callSuper = false)
 @Value
 @Log4j2
-public class MqttCommand extends Command {
+public class MqttPublisher implements Runnable {
   Map<String, Set<byte[]>> messages;
   MqttClient mqttClient;
   boolean retain;
 
   @Override
-  public void execute() {
+  public void run() {
     if (!mqttClient.isConnected()) {
       try {
         mqttClient.connect();

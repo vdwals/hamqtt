@@ -1,43 +1,25 @@
 package de.vdw.it.hamqtt.services;
 
 import de.vdw.it.hamqtt.ICommandListener;
-import de.vdw.it.hamqtt.commands.ClientCommand;
+import de.vdw.it.hamqtt.commands.CommandListenerInformer;
 import de.vdw.it.hamqtt.devices.AbstractCommandEntity;
 import de.vdw.it.hamqtt.devices.Device;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
-import org.javalite.async.Async;
-import org.javalite.async.CommandListener;
-import org.javalite.async.QueueConfig;
-
-import java.io.IOException;
-import java.nio.file.Files;
 import java.util.*;
 import java.util.stream.Collectors;
 
 @Log4j2
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@RequiredArgsConstructor
 public class CommandService {
-  static final String COMMAND_QUEUE = "COMMAND_QUEUE";
-
-  Async async;
   ConfigGenerator configGenerator;
 
   List<ICommandListener> commandListeners = new LinkedList<>();
 
   Map<String, List<ICommandListener>> topicsMap = new HashMap<>();
-
-  public CommandService(ConfigGenerator configGenerator) throws IOException {
-    this.configGenerator = configGenerator;
-
-    // Build async service
-    String filePath = Files.createTempDirectory("cl").toFile().getCanonicalPath();
-
-    async = new Async(filePath, false, new QueueConfig(COMMAND_QUEUE, new CommandListener(), 0));
-    async.start();
-  }
 
   public void addCommandListener(ICommandListener commandListener) {
     commandListeners.add(commandListener);
@@ -96,6 +78,6 @@ public class CommandService {
   public void commandReceived(String topic, byte[] payload) {
     rebuildTopicMap();
 
-    async.send(COMMAND_QUEUE, new ClientCommand(topicsMap, topic, payload));
+    new Thread(() -> new CommandListenerInformer(topicsMap, topic, payload)).start();
   }
 }
