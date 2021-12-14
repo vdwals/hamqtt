@@ -45,6 +45,8 @@ public class MqttService implements IMqttMessageListener, MqttCallback {
 
   Queue<String> subscribeTopics = new LinkedList<>();
 
+  ScheduledExecutorService executorService = Executors.newScheduledThreadPool(1);
+
   @NonFinal
   @Setter
   Availability serverAvailability;
@@ -58,11 +60,6 @@ public class MqttService implements IMqttMessageListener, MqttCallback {
         String.format("tcp://%s:%s", this.settings.getMqttHost(), this.settings.getMqttPort()),
         this.settings.getSensorName());
     this.mqtt.setCallback(this);
-
-    ScheduledExecutorService executorService = Executors.newScheduledThreadPool(1);
-    executorService.scheduleAtFixedRate(() -> {
-      publishMessages();
-    }, 100, 100, TimeUnit.MILLISECONDS);
   }
 
   public void addListener(IMqttUpdateListener mqttUpdateListener) {
@@ -81,6 +78,10 @@ public class MqttService implements IMqttMessageListener, MqttCallback {
     }
 
     reconnect();
+
+    this.executorService.scheduleAtFixedRate(() -> {
+      publishMessages();
+    }, 100, 100, TimeUnit.MILLISECONDS);
 
     this.listener.forEach(IMqttUpdateListener::connected);
   }
