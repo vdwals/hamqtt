@@ -1,12 +1,13 @@
 package de.vdw.it.hamqtt.services;
 
 import de.vdw.it.hamqtt.IMqttUpdateListener;
-import de.vdw.it.hamqtt.Message;
 import de.vdw.it.hamqtt.Settings;
 import de.vdw.it.hamqtt.availability.Availability;
 import de.vdw.it.hamqtt.availability.AvailabilityEnum;
 import java.util.HashSet;
+import java.util.LinkedList;
 import java.util.Map;
+import java.util.Queue;
 import java.util.Set;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.Executors;
@@ -41,6 +42,8 @@ public class MqttService implements IMqttMessageListener, MqttCallback {
   MqttConnectOptions options = new MqttConnectOptions();
 
   MqttClient mqtt;
+
+  Queue<String> subscribeTopics = new LinkedList<>();
 
   @NonFinal
   @Setter
@@ -156,16 +159,29 @@ public class MqttService implements IMqttMessageListener, MqttCallback {
     try {
       log.debug("Connecting");
       this.mqtt.connect(this.options);
+
+      /*
+       * Subscribe to all topics requested to subscribe when offline
+       */
+      String commandTopic;
+      while ((commandTopic = this.subscribeTopics.poll()) != null) {
+        subscribe(commandTopic);
+      }
+
     } catch (MqttException e) {
       log.error("Reconnection failed:", e);
     }
   }
 
   public void subscribe(String commandTopic) {
-    try {
-      this.mqtt.subscribe(commandTopic, this);
-    } catch (MqttException e) {
-      log.error(e.getMessage(), e);
+    if (this.mqtt.isConnected()) {
+      try {
+        this.mqtt.subscribe(commandTopic, this);
+      } catch (MqttException e) {
+        log.error(e.getMessage(), e);
+      }
+    } else {
+      this.subscribeTopics.add(commandTopic);
     }
   }
 }

@@ -1,4 +1,4 @@
-package de.vdw.it.hamqtt;
+package de.vdw.it.hamqtt.services;
 
 import java.nio.charset.StandardCharsets;
 import lombok.Value;
