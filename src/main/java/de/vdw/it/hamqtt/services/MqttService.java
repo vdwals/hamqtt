@@ -81,15 +81,6 @@ public class MqttService implements IMqttMessageListener, MqttCallback {
       this.mqtt.connect(options);
     } catch (MqttException e) {
       log.error("Reconnection failed:", e);
-      new Timer()
-          .schedule(
-              new TimerTask() {
-                @Override
-                public void run() {
-                  reconnect();
-                }
-              },
-              TimeUnit.SECONDS.toMillis(30));
     }
   }
 
