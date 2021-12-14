@@ -1,58 +1,65 @@
 package de.vdw.it.hamqtt.services;
 
 import de.vdw.it.hamqtt.IMqttUpdateListener;
+import de.vdw.it.hamqtt.Message;
 import de.vdw.it.hamqtt.Settings;
 import de.vdw.it.hamqtt.availability.Availability;
 import de.vdw.it.hamqtt.availability.AvailabilityEnum;
-import de.vdw.it.hamqtt.devices.Device;
-import lombok.AccessLevel;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import lombok.Setter;
 import lombok.Value;
-import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.eclipse.paho.client.mqttv3.*;
-
-import java.nio.charset.StandardCharsets;
-import java.util.*;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
+import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
+import org.eclipse.paho.client.mqttv3.IMqttMessageListener;
+import org.eclipse.paho.client.mqttv3.MqttCallback;
+import org.eclipse.paho.client.mqttv3.MqttClient;
+import org.eclipse.paho.client.mqttv3.MqttConnectOptions;
+import org.eclipse.paho.client.mqttv3.MqttException;
+import org.eclipse.paho.client.mqttv3.MqttMessage;
 
 @Slf4j
 @Value
 public class MqttService implements IMqttMessageListener, MqttCallback {
   Settings settings;
 
-  ValueGenerator valueGenerator;
-  ConfigGenerator configGenerator;
   CommandService commandService;
 
   Set<IMqttUpdateListener> listener = new HashSet<>();
+
+  BlockingQueue<Message> messageQueue = new LinkedBlockingQueue<>();
 
   MqttConnectOptions options = new MqttConnectOptions();
 
   MqttClient mqtt;
 
-  @NonFinal @Setter Availability serverAvailability;
+  @NonFinal
+  @Setter
+  Availability serverAvailability;
 
-  public MqttService(
-      Settings settings,
-      ValueGenerator valueGenerator,
-      ConfigGenerator configGenerator,
-      CommandService commandService)
-      throws MqttException {
+  public MqttService(Settings settings, CommandService commandService) throws MqttException {
     this.settings = settings;
-    this.valueGenerator = valueGenerator;
-    this.configGenerator = configGenerator;
     this.commandService = commandService;
 
     // Build mqtt service
-    this.mqtt =
-        new MqttClient(
-            String.format("tcp://%s:%s", this.settings.getMqttHost(), this.settings.getMqttPort()),
-            this.settings.getSensorName());
+    this.mqtt = new MqttClient(
+        String.format("tcp://%s:%s", this.settings.getMqttHost(), this.settings.getMqttPort()),
+        this.settings.getSensorName());
     this.mqtt.setCallback(this);
+
+    ScheduledExecutorService executorService = Executors.newScheduledThreadPool(1);
+    executorService.scheduleAtFixedRate(() -> {
+      publishMessages();
+    }, 100, 100, TimeUnit.MILLISECONDS);
   }
 
   public void addListener(IMqttUpdateListener mqttUpdateListener) {
@@ -62,32 +69,23 @@ public class MqttService implements IMqttMessageListener, MqttCallback {
   public void connect() {
     if (StringUtils.isNotBlank(this.settings.getMqttUsername())
         && this.settings.getMqttPassword().length > 0) {
-      options.setUserName(this.settings.getMqttUsername());
-      options.setPassword(this.settings.getMqttPassword());
-      if (serverAvailability != null) {
-        options.setWill(
-            this.serverAvailability.getTopic(), AvailabilityEnum.OFFLINE.toBytes(), 0, true);
+      this.options.setUserName(this.settings.getMqttUsername());
+      this.options.setPassword(this.settings.getMqttPassword());
+      if (this.serverAvailability != null) {
+        this.options.setWill(this.serverAvailability.getTopic(), AvailabilityEnum.OFFLINE.toBytes(),
+            0, true);
       }
     }
 
     reconnect();
 
-    listener.forEach(IMqttUpdateListener::connected);
-  }
-
-  private void reconnect() {
-    try {
-      log.debug("Connecting");
-      this.mqtt.connect(options);
-    } catch (MqttException e) {
-      log.error("Reconnection failed:", e);
-    }
+    this.listener.forEach(IMqttUpdateListener::connected);
   }
 
   @Override
   public void connectionLost(Throwable cause) {
     log.info("Connection lost", cause);
-    listener.forEach(IMqttUpdateListener::connectionLost);
+    this.listener.forEach(IMqttUpdateListener::connectionLost);
   }
 
   @Override
@@ -99,7 +97,7 @@ public class MqttService implements IMqttMessageListener, MqttCallback {
   public void disconnect() {
     try {
       this.mqtt.disconnect();
-      listener.forEach(IMqttUpdateListener::disconnected);
+      this.listener.forEach(IMqttUpdateListener::disconnected);
       log.info("Disconnected");
     } catch (MqttException e) {
       log.error(e.getMessage(), e);
@@ -110,55 +108,62 @@ public class MqttService implements IMqttMessageListener, MqttCallback {
   public void messageArrived(String topic, MqttMessage message) {
     byte[] payload = message.getPayload();
     log.debug("MQTT Message received: {} = {}", topic, new String(payload));
-    listener.forEach(listener -> listener.received(topic, message));
+    this.listener.forEach(listener -> listener.received(topic, message));
 
-    commandService.commandReceived(topic, message.getPayload());
+    this.commandService.commandReceived(topic, message.getPayload());
   }
 
-  public void publishConfigs(Collection<Device> devices) {
-    Map<String, Set<byte[]>> configMessages = configGenerator.getConfigMessages(devices);
-
-    publish(configMessages, true);
+  public void publish(Map<String, byte[]> messages, boolean retain) {
+    messages.forEach((topic, payload) -> {
+      try {
+        this.messageQueue.put(new Message(topic, payload, retain));
+      } catch (InterruptedException e) {
+        log.error(e.getMessage(), e);
+      }
+    });
   }
 
-  public void publish(Map<String, Set<byte[]>> messages, boolean retain) {
-    if (!mqtt.isConnected()) {
+  private void publishMessages() {
+    if (!this.mqtt.isConnected()) {
       reconnect();
+      return;
     }
-    log.debug("Publishing {} messages to {} topics.", messages.values().size(), messages.size());
+    if (!this.messageQueue.isEmpty()) {
+      log.debug("Publishing {} messages.", this.messageQueue.size());
 
-    AtomicInteger counter = new AtomicInteger();
+      AtomicInteger counter = new AtomicInteger();
 
-    messages.forEach(
-        (topic, messageSet) ->
-            messageSet.forEach(
-                message -> {
-                  String messageString = new String(message, StandardCharsets.UTF_8);
-                  if (messageString.length() > 255) {
-                    log.warn("Message exceeds limit of 255 characters {}", messageString);
-                  }
+      Message message;
+      while ((message = this.messageQueue.poll()) != null) {
+        if (message.getPayload().length > 255) {
+          log.warn("Message exceeds limit of 255 characters {}", message.asString());
+        }
 
-                  try {
+        try {
 
-                    log.trace("Publishing message {}", counter.get());
-                    this.mqtt.publish(topic, message, 0, retain);
-                    log.trace("Message published: {}", counter.getAndIncrement());
+          log.trace("Publishing message {}", counter.get());
+          this.mqtt.publish(message.getTopic(), message.getPayload(), 0, message.isRetain());
+          log.trace("Message published: {}", counter.getAndIncrement());
 
-                  } catch (MqttException e) {
-                    log.error(e.getMessage(), e);
-                  }
-                }));
+        } catch (MqttException e) {
+          log.error(e.getMessage(), e);
+        }
+      }
+    }
   }
 
-  public void publishValues(Collection<Device> devices) {
-    Map<String, Set<byte[]>> messages = this.valueGenerator.getValueMessages(devices);
-
-    publish(messages, false);
+  private void reconnect() {
+    try {
+      log.debug("Connecting");
+      this.mqtt.connect(this.options);
+    } catch (MqttException e) {
+      log.error("Reconnection failed:", e);
+    }
   }
 
   public void subscribe(String commandTopic) {
     try {
-      mqtt.subscribe(commandTopic, this);
+      this.mqtt.subscribe(commandTopic, this);
     } catch (MqttException e) {
       log.error(e.getMessage(), e);
     }
