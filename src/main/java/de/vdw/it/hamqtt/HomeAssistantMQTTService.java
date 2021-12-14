@@ -3,9 +3,9 @@ package de.vdw.it.hamqtt;
 import de.vdw.it.hamqtt.devices.Device;
 import org.eclipse.paho.client.mqttv3.MqttCallback;
 
-public interface HomeAssistantMQTTService extends MqttCallback {
+public interface HomeAssistantMQTTService {
   void addDevice(Device device);
-  
+
   void addCommandListener(ICommandListener commandListener);
 
   void addListener(IMqttUpdateListener mqttUpdateListener);
@@ -13,10 +13,8 @@ public interface HomeAssistantMQTTService extends MqttCallback {
   void connect();
 
   void disconnect();
-  
+
   void publishConfigs();
-  
+
   void publishValues();
-  
-  void publishValues(boolean retain);
 }

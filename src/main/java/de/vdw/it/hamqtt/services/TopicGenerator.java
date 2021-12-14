@@ -1,7 +1,9 @@
 package de.vdw.it.hamqtt.services;
 
+import de.vdw.it.hamqtt.Settings;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import lombok.Value;
 import lombok.experimental.FieldDefaults;
 
 import javax.inject.Singleton;
@@ -10,10 +12,8 @@ import java.util.List;
 import static de.vdw.it.hamqtt.utils.TopicUtils.buildTopic;
 
 @Singleton
-@RequiredArgsConstructor
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@FieldDefaults(level = AccessLevel.PRIVATE,makeFinal = true)
 public class TopicGenerator {
-
   public static final String STATUS_TOPIC = "status";
 
   public static final String DATA_TOPIC = "data";
@@ -21,6 +21,10 @@ public class TopicGenerator {
   static final String NODES_TOPIC = "nodes";
 
   String baseTopic;
+  
+  public TopicGenerator(Settings settings) {
+    this.baseTopic = settings.getBaseTopic();
+  }
 
   public String getFullDataTopic(String nodeId) {
     return buildTopic(List.of(getFullTopic(nodeId), DATA_TOPIC));
