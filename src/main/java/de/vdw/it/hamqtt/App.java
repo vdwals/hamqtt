@@ -1,7 +1,7 @@
 package de.vdw.it.hamqtt;
 
-import de.vdw.it.hamqtt.devices.AbstractAvailabilityEntity;
 import de.vdw.it.hamqtt.devices.Device;
+import de.vdw.it.hamqtt.devices.entities.AbstractAvailabilityEntity;
 import de.vdw.it.hamqtt.devices.entities.BinarySensor;
 import de.vdw.it.hamqtt.devices.entities.Switch;
 import de.vdw.it.hamqtt.utils.JsonUtils;

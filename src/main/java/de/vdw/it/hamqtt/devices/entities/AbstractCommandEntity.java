@@ -1,4 +1,4 @@
-package de.vdw.it.hamqtt.devices;
+package de.vdw.it.hamqtt.devices.entities;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import de.vdw.it.hamqtt.utils.TopicUtils;
@@ -29,10 +29,17 @@ public abstract class AbstractCommandEntity extends AbstractAvailabilityEntity {
   /** If the published message should have the retain flag on or not. */
   @JsonProperty("ret")
   Boolean retain;
-  
+
+  /**
+   * Defines a template to generate the payload to send to command_topic.
+   */
+  String commandTemplate;
+
   @JsonProperty("cmd_t")
   public String getCommandTopic() {
-    if (commandTopic != null) return commandTopic;
+    if (this.commandTopic != null) {
+      return this.commandTopic;
+    }
 
     return getRelativeTopic(TopicUtils.buildTopic(getObjectId(), TopicUtils.COMMAND_TOPIC));
   }

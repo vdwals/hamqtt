@@ -1,10 +1,15 @@
-package de.vdw.it.hamqtt.devices;
+package de.vdw.it.hamqtt.devices.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import lombok.*;
-import lombok.experimental.SuperBuilder;
-
+import de.vdw.it.hamqtt.devices.Device;
+import de.vdw.it.hamqtt.devices.EntityClass;
 import java.util.Objects;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NonNull;
+import lombok.Setter;
+import lombok.ToString;
+import lombok.experimental.SuperBuilder;
 
 @SuperBuilder
 @EqualsAndHashCode
@@ -23,11 +28,16 @@ public abstract class AbstractEntity {
    * works through MQTT discovery and when unique_id is set. At least one of identifiers or
    * connections must be present to identify the device.
    */
-  @ToString.Exclude @EqualsAndHashCode.Exclude private Device device;
+  @ToString.Exclude
+  @EqualsAndHashCode.Exclude
+  private Device device;
 
-  @JsonIgnore @NonNull private final String objectId;
+  @NonNull
+  private final String objectId;
 
-  @JsonIgnore @EqualsAndHashCode.Exclude Object value;
+  @JsonIgnore
+  @EqualsAndHashCode.Exclude
+  Object value;
 
   @JsonIgnore
   public abstract EntityClass getClassName();

@@ -1,7 +1,6 @@
 package de.vdw.it.hamqtt.devices.entities;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import de.vdw.it.hamqtt.devices.AbstractSensorEntity;
 import de.vdw.it.hamqtt.devices.IDeviceClass;
 import de.vdw.it.hamqtt.devices.Units;
 import lombok.AllArgsConstructor;

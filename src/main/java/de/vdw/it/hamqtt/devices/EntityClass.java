@@ -9,6 +9,7 @@ public enum EntityClass {
   SWITCH("switch"),
   SELECT("select"),
   NUMBER("number"),
+  BUTTON("button"),
   DEVICE_TRIGGER("device_automation");
   
   private String className;

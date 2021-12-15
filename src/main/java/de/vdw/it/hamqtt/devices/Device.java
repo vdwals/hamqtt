@@ -3,6 +3,8 @@ package de.vdw.it.hamqtt.devices;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import de.vdw.it.hamqtt.availability.Availability;
+import de.vdw.it.hamqtt.devices.entities.AbstractAvailabilityEntity;
+import de.vdw.it.hamqtt.devices.entities.AbstractEntity;
 import lombok.*;
 
 import java.util.*;

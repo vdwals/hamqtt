@@ -1,8 +1,8 @@
 package de.vdw.it.hamqtt.services;
 
 import de.vdw.it.hamqtt.ICommandListener;
-import de.vdw.it.hamqtt.devices.AbstractCommandEntity;
 import de.vdw.it.hamqtt.devices.Device;
+import de.vdw.it.hamqtt.devices.entities.AbstractCommandEntity;
 import lombok.Value;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;

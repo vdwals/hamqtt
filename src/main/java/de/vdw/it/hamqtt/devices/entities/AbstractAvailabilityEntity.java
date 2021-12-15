@@ -1,4 +1,4 @@
-package de.vdw.it.hamqtt.devices;
+package de.vdw.it.hamqtt.devices.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;

@@ -1,7 +1,6 @@
 package de.vdw.it.hamqtt.devices.entities;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import de.vdw.it.hamqtt.devices.AbstractCommandEntity;
 import de.vdw.it.hamqtt.devices.EntityClass;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;

@@ -1,7 +1,8 @@
-package de.vdw.it.hamqtt.devices;
+package de.vdw.it.hamqtt.devices.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import de.vdw.it.hamqtt.devices.EntityClass;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;

@@ -2,9 +2,9 @@ package de.vdw.it.hamqtt.services;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import de.vdw.it.hamqtt.Settings;
-import de.vdw.it.hamqtt.devices.AbstractCommandEntity;
-import de.vdw.it.hamqtt.devices.AbstractEntity;
 import de.vdw.it.hamqtt.devices.Device;
+import de.vdw.it.hamqtt.devices.entities.AbstractCommandEntity;
+import de.vdw.it.hamqtt.devices.entities.AbstractEntity;
 import de.vdw.it.hamqtt.devices.entities.RawEntity;
 import de.vdw.it.hamqtt.utils.JsonUtils;
 import de.vdw.it.hamqtt.utils.TopicUtils;

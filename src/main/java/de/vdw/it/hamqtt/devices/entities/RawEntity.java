@@ -1,6 +1,5 @@
 package de.vdw.it.hamqtt.devices.entities;
 
-import de.vdw.it.hamqtt.devices.AbstractAvailabilityEntity;
 import de.vdw.it.hamqtt.devices.EntityClass;
 import lombok.EqualsAndHashCode;
 import lombok.NonNull;
