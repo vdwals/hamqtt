@@ -1,9 +1,5 @@
 package de.vdw.it.hamqtt.services;
 
-import de.vdw.it.hamqtt.IMqttUpdateListener;
-import de.vdw.it.hamqtt.Settings;
-import de.vdw.it.hamqtt.availability.Availability;
-import de.vdw.it.hamqtt.availability.AvailabilityEnum;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.Map;
@@ -15,10 +11,6 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
-import lombok.Setter;
-import lombok.Value;
-import lombok.experimental.NonFinal;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.IMqttMessageListener;
@@ -27,6 +19,14 @@ import org.eclipse.paho.client.mqttv3.MqttClient;
 import org.eclipse.paho.client.mqttv3.MqttConnectOptions;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
+import de.vdw.it.hamqtt.IMqttUpdateListener;
+import de.vdw.it.hamqtt.Settings;
+import de.vdw.it.hamqtt.availability.Availability;
+import de.vdw.it.hamqtt.availability.AvailabilityEnum;
+import lombok.Setter;
+import lombok.Value;
+import lombok.experimental.NonFinal;
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Value
@@ -57,7 +57,7 @@ public class MqttService implements IMqttMessageListener, MqttCallback {
 
     // Build mqtt service
     this.mqtt = new MqttClient(
-        String.format("tcp://%s:%s", this.settings.getMqttHost(), this.settings.getMqttPort()),
+        String.format("mqtt://%s:%s", this.settings.getMqttHost(), this.settings.getMqttPort()),
         this.settings.getSensorName());
     this.mqtt.setCallback(this);
   }
