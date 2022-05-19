@@ -1,21 +1,20 @@
 package de.vdw.it.hamqtt;
 
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.Callable;
+import org.eclipse.paho.client.mqttv3.MqttException;
 import de.vdw.it.hamqtt.devices.Device;
 import de.vdw.it.hamqtt.devices.entities.AbstractAvailabilityEntity;
 import de.vdw.it.hamqtt.devices.entities.BinarySensor;
 import de.vdw.it.hamqtt.devices.entities.Switch;
 import de.vdw.it.hamqtt.utils.JsonUtils;
 import de.vdw.it.hamqtt.utils.ServiceFactory;
-import org.eclipse.paho.client.mqttv3.MqttException;
 import picocli.CommandLine.ArgGroup;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
-
-import java.io.IOException;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.Callable;
 
 public class App implements Callable<Integer> {
 
@@ -64,7 +63,7 @@ public class App implements Callable<Integer> {
   @Option(
       names = {"-b", "--baseTopic"},
       description =
-          "Sets the base topic to publish sensor values. Default is sensor node name or discovery topic")
+      "Sets the base topic to publish sensor values. Default is sensor node name or discovery topic")
   String baseTopic;
 
   @Option(
@@ -77,6 +76,10 @@ public class App implements Callable<Integer> {
       names = {"-p", "--port"},
       description = "MQTT Port. Default: 1883")
   String mqttPort;
+
+  @Option(
+      names = {"-pr", "--protocoll"}, description = "MQTT protocoll. Default: mqtt")
+  String mqttProtocoll;
 
   @Option(
       names = {"-u", "--username"},
@@ -99,7 +102,7 @@ public class App implements Callable<Integer> {
   @Option(
       names = {"-v", "--values"},
       description =
-          "Map of sensor values as key=value pairs, separated by '|' with object_id as key. E.g.: \"online=true|temperature=28.7\"",
+      "Map of sensor values as key=value pairs, separated by '|' with object_id as key. E.g.: \"online=true|temperature=28.7\"",
       required = true)
   Map<String, String> values;
 
@@ -111,9 +114,9 @@ public class App implements Callable<Integer> {
             this.mqttPort,
             this.mqttUsername,
             this.mqttPassword == null ? null : this.mqttPassword.toCharArray(),
-            this.baseTopic,
-            this.discoveryTopic,
-            this.sensorName);
+                this.baseTopic,
+                this.discoveryTopic,
+                this.sensorName, this.mqttProtocoll);
 
     s.connect();
 
@@ -125,11 +128,11 @@ public class App implements Callable<Integer> {
           AbstractAvailabilityEntity entityDto = null;
           switch (entity.type) {
             case "Binary_Sensor" -> entityDto = JsonUtils.jsonMapper.convertValue(entity.getAttributes(),
-                                                                                  BinarySensor.class);
+                BinarySensor.class);
             case "Sensor" -> entityDto = JsonUtils.jsonMapper.convertValue(entity.getAttributes(),
-                                                                           de.vdw.it.hamqtt.devices.entities.Sensor.class);
+                de.vdw.it.hamqtt.devices.entities.Sensor.class);
             case "Switch" -> entityDto = JsonUtils.jsonMapper.convertValue(entity.getAttributes(),
-                                                                           Switch.class);
+                Switch.class);
             default -> {
             }
           }
@@ -156,7 +159,7 @@ public class App implements Callable<Integer> {
 
     s.publishValues();
     s.disconnect();
-    
+
     return 1;
   }
 }

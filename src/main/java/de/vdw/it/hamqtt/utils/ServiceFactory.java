@@ -1,14 +1,12 @@
 package de.vdw.it.hamqtt.utils;
 
+import org.apache.commons.lang3.StringUtils;
+import org.eclipse.paho.client.mqttv3.MqttException;
 import de.vdw.it.hamqtt.HomeAssistantMQTTService;
 import de.vdw.it.hamqtt.Settings;
 import de.vdw.it.hamqtt.services.HomeAssistantService;
-import de.vdw.it.hamqtt.services.MqttService;
-import de.vdw.it.hamqtt.services.TopicGenerator;
 import eu.lestard.easydi.EasyDI;
 import lombok.experimental.UtilityClass;
-import org.apache.commons.lang3.StringUtils;
-import org.eclipse.paho.client.mqttv3.MqttException;
 
 @UtilityClass
 public class ServiceFactory {
@@ -34,8 +32,8 @@ public class ServiceFactory {
       char[] mqttPassword,
       String baseTopic,
       String discoveryTopic,
-      String sensorName)
-      throws MqttException {
+      String sensorName, String mqttProtocoll)
+          throws MqttException {
     Settings.SettingsBuilder settingsBuilder = Settings.builder().mqttHost(mqttHost);
     if (StringUtils.isNotBlank(baseTopic)) {
       settingsBuilder.baseTopic(baseTopic);
@@ -54,6 +52,9 @@ public class ServiceFactory {
     }
     if (mqttPassword != null) {
       settingsBuilder.mqttPassword(mqttPassword);
+    }
+    if (StringUtils.isNotBlank(mqttProtocoll)) {
+      settingsBuilder.mqttProtocoll(mqttProtocoll);
     }
 
     EasyDI easyDI = new EasyDI();

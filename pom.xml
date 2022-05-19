@@ -4,7 +4,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>de.vdw.it</groupId>
     <artifactId>ha-mqtt-lib</artifactId>
-    <version>3.3.0</version>
+    <version>3.3.1</version>
     <name>Home Assistant MQTT Autodiscovery lib</name>
     <description>Library to connect your data to home assistant via an mqtt server in the format of the home assistant
         mqtt autodiscovery service
@@ -20,18 +20,18 @@
     <properties>
         <java.version>16</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <jackson.version>2.13.0</jackson.version>
+        <jackson.version>2.13.3</jackson.version>
         <slf4j.version>1.7.32</slf4j.version>
-        <javalite.version>3.0-j11</javalite.version>
-        <lombok.version>1.18.22</lombok.version>
-        <junit.version>5.8.2</junit.version>
+        <javalite.version>3.1-j11</javalite.version>
+        <lombok.version>1.18.24</lombok.version>
+        <junit.version>5.9.0-M1</junit.version>
         <commons-text.version>1.9</commons-text.version>
         <commons-collections4.version>4.4</commons-collections4.version>
         <commons-lang3.version>3.12.0</commons-lang3.version>
-        <picocli.version>4.6.2</picocli.version>
-        <easy-di.version>0.3.0</easy-di.version>
+        <picocli.version>4.6.3</picocli.version>
+        <easy-di.version>0.6.0</easy-di.version>
         <mqttv3.version>1.2.5</mqttv3.version>
-        <mockito-core.version>4.1.0</mockito-core.version>
+        <mockito-core.version>4.5.1</mockito-core.version>
     </properties>
     <dependencies>
         <dependency>
@@ -97,6 +97,11 @@
             <version>${mockito-core.version}</version>
             <scope>test</scope>
         </dependency>
+		<dependency>
+		    <groupId>javax.inject</groupId>
+		    <artifactId>javax.inject</artifactId>
+		    <version>1</version>
+		</dependency>
     </dependencies>
     <build>
         <pluginManagement>

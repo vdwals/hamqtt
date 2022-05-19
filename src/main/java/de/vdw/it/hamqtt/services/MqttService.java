@@ -57,7 +57,8 @@ public class MqttService implements IMqttMessageListener, MqttCallback {
 
     // Build mqtt service
     this.mqtt = new MqttClient(
-        String.format("mqtt://%s:%s", this.settings.getMqttHost(), this.settings.getMqttPort()),
+        String.format("%s://%s:%s", this.settings.getMqttProtocoll(), this.settings.getMqttHost(),
+            this.settings.getMqttPort()),
         this.settings.getSensorName());
     this.mqtt.setCallback(this);
   }
