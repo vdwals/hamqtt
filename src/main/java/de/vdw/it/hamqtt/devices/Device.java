@@ -1,15 +1,23 @@
 package de.vdw.it.hamqtt.devices;
 
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import org.apache.commons.collections4.map.HashedMap;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import de.vdw.it.hamqtt.availability.Availability;
 import de.vdw.it.hamqtt.devices.entities.AbstractAvailabilityEntity;
 import de.vdw.it.hamqtt.devices.entities.AbstractEntity;
-import lombok.*;
-
-import java.util.*;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
+import lombok.Builder;
+import lombok.EqualsAndHashCode;
+import lombok.NonNull;
+import lombok.Singular;
+import lombok.ToString;
+import lombok.Value;
 
 @Builder
 @Value
@@ -39,13 +47,22 @@ public class Device {
   @JsonProperty("sw")
   String swVersion;
 
-  @JsonIgnore @EqualsAndHashCode.Exclude List<AbstractEntity> entities = new LinkedList<>();
+  @JsonIgnore
+  @EqualsAndHashCode.Exclude
+  Map<String, List<AbstractEntity>> entities = new HashedMap<>();
 
-  @JsonIgnore @NonNull String nodeId;
+  @JsonIgnore
+  @NonNull
+  String nodeId;
 
-  @JsonIgnore @EqualsAndHashCode.Exclude @ToString.Exclude Device viaDevice;
+  @JsonIgnore
+  @EqualsAndHashCode.Exclude
+  @ToString.Exclude
+  Device viaDevice;
 
-  @Singular @JsonIgnore Set<Availability> defaultAvailabilities;
+  @Singular
+  @JsonIgnore
+  Set<Availability> defaultAvailabilities;
 
   public void addAvailability(Availability availability) {
     this.defaultAvailabilities.add(availability);
@@ -53,15 +70,13 @@ public class Device {
     getAvailabilityEntityStream().forEach(entity -> entity.addAvailability(availability));
   }
 
-  @JsonIgnore
-  public Stream<AbstractAvailabilityEntity> getAvailabilityEntityStream() {
-    return entities.stream()
-        .filter(config -> config instanceof AbstractAvailabilityEntity)
-        .map(config -> (AbstractAvailabilityEntity) config);
+  public void addEntity(AbstractEntity entity) {
+    addEntity(entity, this.nodeId);
   }
 
-  public void addEntity(AbstractEntity entity) {
-    entities.add(entity);
+  public void addEntity(AbstractEntity entity, String nodeId) {
+    entities.merge(nodeId, List.of(entity), (oldList, newList) -> Stream.of(oldList, newList)
+        .flatMap(List::stream).collect(Collectors.toList()));
 
     // Set device and availability to attached entity
     entity.setDevice(this);
@@ -69,15 +84,29 @@ public class Device {
       defaultAvailabilities.forEach(availabilityEntity::addAvailability);
     }
   }
-  
+
+  @JsonIgnore
+  public Stream<AbstractAvailabilityEntity> getAvailabilityEntityStream() {
+    return entities.values().stream().flatMap(List::stream)
+        .filter(config -> config instanceof AbstractAvailabilityEntity)
+        .map(config -> (AbstractAvailabilityEntity) config);
+  }
+
   public Optional<AbstractEntity> getConfigByObjectId(String objectId) {
-    return entities.stream().filter(entity -> entity.getObjectId().equals(objectId)).findFirst();
+    return entities.values().stream().flatMap(List::stream)
+        .filter(entity -> entity.getObjectId().equals(objectId)).findFirst();
   }
 
   public Optional<AbstractAvailabilityEntity> getEntityByUniqueId(String uniqueId) {
-    return getAvailabilityEntityStream()
-        .filter(entity -> entity.getUniqueId().equals(uniqueId))
+    return getAvailabilityEntityStream().filter(entity -> entity.getUniqueId().equals(uniqueId))
         .findFirst();
+  }
+
+  @JsonIgnore
+  public Map<String, Object> getEntityValues() {
+    return getAvailabilityEntityStream().filter(entity -> entity.getValue() != null)
+        .collect(Collectors.toMap(AbstractAvailabilityEntity::getObjectId,
+            AbstractAvailabilityEntity::getValue));
   }
 
   public String getViaDevice() {
@@ -85,14 +114,5 @@ public class Device {
       return null;
     }
     return viaDevice.getIdentifiers().get(0);
-  }
-
-  @JsonIgnore
-  public Map<String, Object> getEntityValues() {
-    return getAvailabilityEntityStream()
-        .filter(entity -> entity.getValue() != null)
-        .collect(
-            Collectors.toMap(
-                AbstractAvailabilityEntity::getObjectId, AbstractAvailabilityEntity::getValue));
   }
 }
