@@ -79,6 +79,6 @@ public class ConfigGenerator {
   }
 
   public String getFullTopic(AbstractEntity entity) {
-    return this.topicGeneratorService.getFullTopic(entity.getDevice().getNodeId());
+    return this.topicGeneratorService.getFullTopic(entity.getNodeId());
   }
 }

@@ -80,6 +80,7 @@ public class Device {
 
     // Set device and availability to attached entity
     entity.setDevice(this);
+    entity.setNodeId(nodeId);
     if (entity instanceof AbstractAvailabilityEntity availabilityEntity) {
       defaultAvailabilities.forEach(availabilityEntity::addAvailability);
     }
@@ -107,6 +108,15 @@ public class Device {
     return getAvailabilityEntityStream().filter(entity -> entity.getValue() != null)
         .collect(Collectors.toMap(AbstractAvailabilityEntity::getObjectId,
             AbstractAvailabilityEntity::getValue));
+  }
+
+  @JsonIgnore
+  public Map<String, Object> getEntityValues(String nodeId) {
+    return getEntities().get(nodeId).stream()
+        .filter(config -> config instanceof AbstractAvailabilityEntity)
+        .map(config -> (AbstractAvailabilityEntity) config)
+        .filter(entity -> entity.getValue() != null).collect(Collectors
+            .toMap(AbstractAvailabilityEntity::getObjectId, AbstractAvailabilityEntity::getValue));
   }
 
   public String getViaDevice() {
