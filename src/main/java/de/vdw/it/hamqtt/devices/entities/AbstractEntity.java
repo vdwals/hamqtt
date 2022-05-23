@@ -1,9 +1,9 @@
 package de.vdw.it.hamqtt.devices.entities;
 
+import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import de.vdw.it.hamqtt.devices.Device;
 import de.vdw.it.hamqtt.devices.EntityClass;
-import java.util.Objects;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NonNull;
@@ -34,6 +34,11 @@ public abstract class AbstractEntity {
 
   @NonNull
   private final String objectId;
+
+  @JsonIgnore
+  @ToString.Exclude
+  @EqualsAndHashCode.Exclude
+  private String nodeId;
 
   @JsonIgnore
   @EqualsAndHashCode.Exclude

@@ -1,15 +1,17 @@
 package de.vdw.it.hamqtt;
 
+import org.apache.commons.lang3.ObjectUtils;
 import lombok.Builder;
 import lombok.NonNull;
 import lombok.Value;
-import org.apache.commons.lang3.ObjectUtils;
 
 @Builder
 @Value
 public class Settings {
 
-  @Builder.Default @NonNull String discoveryTopic = "homeassistant";
+  @Builder.Default
+  @NonNull
+  String discoveryTopic = "homeassistant", mqttProtocoll = "mqtt";
 
   @NonNull String sensorName;
 
