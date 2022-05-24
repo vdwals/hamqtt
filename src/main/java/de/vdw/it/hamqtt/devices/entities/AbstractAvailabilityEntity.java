@@ -1,5 +1,12 @@
 package de.vdw.it.hamqtt.devices.entities;
 
+import static de.vdw.it.hamqtt.utils.JsonUtils.toJsonTemplate;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import de.vdw.it.hamqtt.availability.Availability;
@@ -7,19 +14,14 @@ import de.vdw.it.hamqtt.availability.AvailabilityEnum;
 import de.vdw.it.hamqtt.services.TopicGenerator;
 import de.vdw.it.hamqtt.utils.JsonUtils;
 import de.vdw.it.hamqtt.utils.TopicUtils;
-import lombok.*;
+import lombok.AccessLevel;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
 import lombok.experimental.SuperBuilder;
-import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
-
-import java.util.HashSet;
-import java.util.Objects;
-import java.util.Set;
-import java.util.Map;
-
-import static de.vdw.it.hamqtt.utils.JsonUtils.toJsonTemplate;
 
 @SuperBuilder
 @EqualsAndHashCode(callSuper = true)
@@ -27,13 +29,33 @@ import static de.vdw.it.hamqtt.utils.JsonUtils.toJsonTemplate;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Getter
 public abstract class AbstractAvailabilityEntity extends AbstractEntity {
+  public enum AvailabilityMode {
+    all, any, latest
+  }
+
+  public enum EntityCategory {
+    /**
+     * Set to config for an entity which allows changing the configuration of a device, for example
+     * a switch entity making it possible to turn the background illumination of a switch on and
+     * off.
+     */
+    config,
+
+    /**
+     * Set to diagnostic for an entity exposing some configuration parameter or diagnostics of a
+     * device but does not allow changing it, for example a sensor showing RSSI or MAC-address.
+     */
+    diagnostic
+  }
+
   static String ATTRIBUTE = "attribute";
 
   /**
    * A list of MQTT topics subscribed to receive availability (online/offline) updates. Must not be
    * used together with availability_topic.
    */
-  @NonFinal Set<Availability> availability;
+  @NonFinal
+  Set<Availability> availability;
 
   /**
    * The MQTT topic subscribed to receive availability (online/offline) updates. Must not be used
@@ -51,12 +73,6 @@ public abstract class AbstractAvailabilityEntity extends AbstractEntity {
    */
   @JsonProperty("avty_mode")
   AvailabilityMode availabilityMode;
-
-  public enum AvailabilityMode {
-    all,
-    any,
-    latest
-  }
 
   /** The category of the entity. */
   EntityCategory entityCategory;
@@ -98,63 +114,25 @@ public abstract class AbstractAvailabilityEntity extends AbstractEntity {
   /** Defines a template to extract the value. */
   String valueTemplate;
 
-  @JsonIgnore @EqualsAndHashCode.Exclude @Setter @NonFinal AvailabilityEnum availabilityStatus;
+  @JsonIgnore
+  @EqualsAndHashCode.Exclude
+  @Setter
+  @NonFinal
+  AvailabilityEnum availabilityStatus;
 
-  @JsonIgnore @EqualsAndHashCode.Exclude Map<String, Object> attributes;
-
-  @JsonProperty("json_attr_tpl")
-  public String getJsonAttributeTemplate() {
-    if (jsonAttributeTemplate != null) return jsonAttributeTemplate;
-
-    if (attributes == null || attributes.isEmpty()) return null;
-
-    return JsonUtils.toJsonAttributeTemplate(ATTRIBUTE);
-  }
-
-  @JsonProperty("json_attr_t")
-  public String getJsonAttributeTopic() {
-    if (getJsonAttributeTemplate() != null && jsonAttributeTopic == null) return getStateTopic();
-
-    return jsonAttributeTopic;
-  }
-
-  @JsonProperty("val_tpl")
-  public String getValueTemplate() {
-    return Objects.requireNonNullElseGet(
-        this.valueTemplate, () -> toJsonTemplate(this.getObjectId()));
-  }
-
-  public enum EntityCategory {
-    /**
-     * Set to config for an entity which allows changing the configuration of a device, for example
-     * a switch entity making it possible to turn the background illumination of a switch on and
-     * off.
-     */
-    config,
-
-    /**
-     * Set to diagnostic for an entity exposing some configuration parameter or diagnostics of a
-     * device but does not allow changing it, for example a sensor showing RSSI or MAC-address.
-     */
-    diagnostic,
-
-    /**
-     * Set to system for an entity which is not useful for the user to interact with. As an example
-     * the auto generated energy cost sensors are not useful on their own because they reset from 0
-     * every time home assistant is restarted or the energy settings are changed and thus have their
-     * entity category set to system.
-     */
-    system
-  }
+  @JsonIgnore
+  @EqualsAndHashCode.Exclude
+  Map<String, Object> attributes;
 
   /**
-   * Add availability to entity. {@linkplain
-   * "https://www.home-assistant.io/integrations/sensor.mqtt/#availability"}
+   * Add availability to entity.
+   * {@linkplain "https://www.home-assistant.io/integrations/sensor.mqtt/#availability"}
    *
    * @param availability Availability to add
    */
   public void addAvailability(Availability availability) {
-    if (this.availability == null) this.availability = new HashSet<>();
+    if (this.availability == null)
+      this.availability = new HashSet<>();
 
     this.availability.add(availability);
   }
@@ -172,12 +150,33 @@ public abstract class AbstractAvailabilityEntity extends AbstractEntity {
   @JsonProperty("avty_t")
   public String getAvailabilityTopic() {
     // Return value manually set
-    if (availabilityTopic != null) return availabilityTopic;
+    if (availabilityTopic != null)
+      return availabilityTopic;
 
     // Return autogenerated value only, of no specific availability was added
-    if (CollectionUtils.isEmpty(availability)) return getRelativeTopic(TopicGenerator.STATUS_TOPIC);
+    if (CollectionUtils.isEmpty(availability))
+      return getRelativeTopic(TopicGenerator.STATUS_TOPIC);
 
     return null;
+  }
+
+  @JsonProperty("json_attr_tpl")
+  public String getJsonAttributeTemplate() {
+    if (jsonAttributeTemplate != null)
+      return jsonAttributeTemplate;
+
+    if (attributes == null || attributes.isEmpty())
+      return null;
+
+    return JsonUtils.toJsonAttributeTemplate(ATTRIBUTE);
+  }
+
+  @JsonProperty("json_attr_t")
+  public String getJsonAttributeTopic() {
+    if (getJsonAttributeTemplate() != null && jsonAttributeTopic == null)
+      return getStateTopic();
+
+    return jsonAttributeTopic;
   }
 
   protected String getRelativeTopic(String topic) {
@@ -187,5 +186,11 @@ public abstract class AbstractAvailabilityEntity extends AbstractEntity {
   @JsonProperty("stat_t")
   public String getStateTopic() {
     return getRelativeTopic(TopicGenerator.DATA_TOPIC);
+  }
+
+  @JsonProperty("val_tpl")
+  public String getValueTemplate() {
+    return Objects.requireNonNullElseGet(this.valueTemplate,
+        () -> toJsonTemplate(this.getObjectId()));
   }
 }
