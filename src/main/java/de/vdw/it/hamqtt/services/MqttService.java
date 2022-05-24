@@ -11,6 +11,7 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import javax.inject.Singleton;
 import org.apache.commons.lang3.StringUtils;
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.IMqttMessageListener;
@@ -30,6 +31,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Value
+@Singleton
 public class MqttService implements IMqttMessageListener, MqttCallback {
   Settings settings;
 
@@ -56,10 +58,8 @@ public class MqttService implements IMqttMessageListener, MqttCallback {
     this.commandService = commandService;
 
     // Build mqtt service
-    this.mqtt = new MqttClient(
-        String.format("%s://%s:%s", this.settings.getMqttProtocoll(), this.settings.getMqttHost(),
-            this.settings.getMqttPort()),
-        this.settings.getSensorName());
+    this.mqtt = new MqttClient(String.format("%s://%s:%s", this.settings.getMqttProtocoll(),
+        this.settings.getMqttHost(), this.settings.getMqttPort()), this.settings.getSensorName());
     this.mqtt.setCallback(this);
   }
 
