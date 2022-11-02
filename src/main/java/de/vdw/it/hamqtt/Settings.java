@@ -13,17 +13,22 @@ public class Settings {
   @NonNull
   String discoveryTopic = "homeassistant", mqttProtocoll = "mqtt";
 
-  @NonNull String sensorName;
+  @NonNull
+  String sensorName;
 
   String baseTopic;
 
-  @NonNull String mqttHost;
+  @NonNull
+  String mqttHost;
 
-  @Builder.Default @NonNull String mqttPort = "1883";
+  @Builder.Default
+  @NonNull
+  String mqttPort = "1883";
 
-  @NonNull String mqttUsername;
+  String mqttUsername;
 
-  @Builder.Default char[] mqttPassword = new char[0];
+  @Builder.Default
+  char[] mqttPassword = new char[0];
 
   public String getBaseTopic() {
     return ObjectUtils.firstNonNull(this.baseTopic, this.sensorName, this.discoveryTopic);

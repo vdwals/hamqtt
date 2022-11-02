@@ -72,10 +72,10 @@ public class MqttService implements IMqttMessageListener, MqttCallback {
         && this.settings.getMqttPassword().length > 0) {
       this.options.setUserName(this.settings.getMqttUsername());
       this.options.setPassword(this.settings.getMqttPassword());
-      if (this.serverAvailability != null) {
-        this.options.setWill(this.serverAvailability.getTopic(), AvailabilityEnum.OFFLINE.toBytes(),
-            0, true);
-      }
+    }
+    if (this.serverAvailability != null) {
+      this.options.setWill(this.serverAvailability.getTopic(), AvailabilityEnum.OFFLINE.toBytes(),
+          0, true);
     }
 
     reconnect();
