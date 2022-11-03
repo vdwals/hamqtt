@@ -4,11 +4,14 @@ import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import de.vdw.it.hamqtt.devices.Device;
 import de.vdw.it.hamqtt.devices.EntityClass;
+import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.Setter;
 import lombok.ToString;
+import lombok.experimental.FieldDefaults;
+import lombok.experimental.NonFinal;
 import lombok.experimental.SuperBuilder;
 
 @SuperBuilder
@@ -16,12 +19,13 @@ import lombok.experimental.SuperBuilder;
 @ToString
 @Getter
 @Setter
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public abstract class AbstractEntity {
   /**
    * The maximum QoS level of the state topic. Default is 0 and will also be used to publishing
    * messages.
    */
-  private final Integer qos;
+  Integer qos;
 
   /**
    * Information about the device this Number is a part of to tie it into the device registry. Only
@@ -30,18 +34,23 @@ public abstract class AbstractEntity {
    */
   @ToString.Exclude
   @EqualsAndHashCode.Exclude
-  private Device device;
+  @NonFinal
+  Device device;
+
+  String encoding;
 
   @NonNull
-  private final String objectId;
+  String objectId;
 
   @JsonIgnore
   @ToString.Exclude
   @EqualsAndHashCode.Exclude
-  private String nodeId;
+  @NonFinal
+  String nodeId;
 
   @JsonIgnore
   @EqualsAndHashCode.Exclude
+  @NonFinal
   Object value;
 
   @JsonIgnore

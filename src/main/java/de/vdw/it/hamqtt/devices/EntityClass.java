@@ -10,7 +10,8 @@ public enum EntityClass {
   SELECT("select"),
   NUMBER("number"),
   BUTTON("button"),
-  DEVICE_TRIGGER("device_automation");
+  DEVICE_TRIGGER("device_automation"),
+  UPDATE("update");
   
   private String className;
 
