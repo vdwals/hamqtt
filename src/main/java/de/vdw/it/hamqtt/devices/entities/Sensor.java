@@ -5,6 +5,7 @@ import de.vdw.it.hamqtt.devices.IDeviceClass;
 import de.vdw.it.hamqtt.devices.Units;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
+import lombok.Getter;
 import lombok.ToString;
 import lombok.Value;
 import lombok.experimental.SuperBuilder;
@@ -52,6 +53,7 @@ public class Sensor extends AbstractSensorEntity {
     sulphur_dioxide(MICRO_GRAM_PER_CUBIC_METER),
     volatile_organic_compounds(MICRO_GRAM_PER_CUBIC_METER);
 
+    @Getter
     private final List<Units> compatibleUnits;
 
     DeviceClass() {
