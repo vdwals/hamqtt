@@ -1,5 +1,8 @@
 package de.vdw.it.hamqtt.services;
 
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 import de.vdw.it.hamqtt.HomeAssistantMQTTService;
 import de.vdw.it.hamqtt.ICommandListener;
 import de.vdw.it.hamqtt.IMqttUpdateListener;
@@ -8,9 +11,7 @@ import de.vdw.it.hamqtt.availability.Availability;
 import de.vdw.it.hamqtt.devices.Device;
 import de.vdw.it.hamqtt.devices.Payload;
 import de.vdw.it.hamqtt.devices.entities.BinarySensor;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+import de.vdw.it.hamqtt.devices.entities.DeviceTrigger;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
@@ -27,14 +28,9 @@ public class HomeAssistantService implements HomeAssistantMQTTService {
 
   Set<Device> devices = new HashSet<>();
 
-  public HomeAssistantService(
-      Settings settings,
-      MqttService mqttService,
-      CommandService commandService,
-      TopicGenerator topicGenerator,
-      ValueGenerator valueGenerator,
-      ConfigGenerator configGenerator
-  ) {
+  public HomeAssistantService(Settings settings, MqttService mqttService,
+      CommandService commandService, TopicGenerator topicGenerator, ValueGenerator valueGenerator,
+      ConfigGenerator configGenerator) {
     this.configGenerator = configGenerator;
     this.valueGenerator = valueGenerator;
     this.settings = settings;
@@ -45,22 +41,14 @@ public class HomeAssistantService implements HomeAssistantMQTTService {
     String nodeId = "ha-mqtt-server";
     String availabilityTopic = this.topicGenerator.getFullAvailabilityTopic(nodeId);
 
-    Availability serverAvailability = Availability.builder()
-        .topic(availabilityTopic)
-        .build();
+    Availability serverAvailability = Availability.builder().topic(availabilityTopic).build();
 
-    Device serverDevice = Device.builder()
-        .name("HA-MQTT-Server")
-        .swVersion("3.2.0")
-        .nodeId(nodeId)
-        .defaultAvailability(serverAvailability)
-        .build();
+    Device serverDevice = Device.builder().name("HA-MQTT-Server").swVersion("3.2.0").nodeId(nodeId)
+        .defaultAvailability(serverAvailability).build();
 
-    BinarySensor onlineSensor = BinarySensor.builder()
-        .name(this.settings.getSensorName())
+    BinarySensor onlineSensor = BinarySensor.builder().name(this.settings.getSensorName())
         .deviceClass(BinarySensor.DeviceClass.connectivity)
-        .objectId("ha-mqtt-server_" + this.settings.getSensorName())
-        .build();
+        .objectId("ha-mqtt-server_" + this.settings.getSensorName()).build();
 
     serverDevice.addEntity(onlineSensor);
 
@@ -79,11 +67,10 @@ public class HomeAssistantService implements HomeAssistantMQTTService {
   @Override
   public void addDevice(Device device) {
     if (this.devices.add(device)) {
-      this.commandService.getCommandTopicsFromDevice(device)
-          .forEach(commandTopic -> {
-            log.info("Subscribing to topic {} for device {}", commandTopic, device);
-            this.mqttService.subscribe(commandTopic);
-          });
+      this.commandService.getCommandTopicsFromDevice(device).forEach(commandTopic -> {
+        log.info("Subscribing to topic {} for device {}", commandTopic, device);
+        this.mqttService.subscribe(commandTopic);
+      });
     }
   }
 
@@ -109,6 +96,14 @@ public class HomeAssistantService implements HomeAssistantMQTTService {
 
     Map<String, byte[]> configMessages = this.configGenerator.getConfigMessages(this.devices);
     this.mqttService.publish(configMessages, true);
+  }
+
+  @Override
+  public void publishDeviceTrigger(DeviceTrigger deviceTrigger) {
+    Map<String, byte[]> message = valueGenerator.getValueMessage(deviceTrigger);
+
+    this.mqttService.publish(message, false);
+
   }
 
   @Override

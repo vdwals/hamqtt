@@ -1,6 +1,5 @@
 package de.vdw.it.hamqtt.services;
 
-import java.nio.charset.StandardCharsets;
 import java.util.AbstractMap;
 import java.util.AbstractMap.SimpleEntry;
 import java.util.Collection;
@@ -15,7 +14,9 @@ import org.apache.commons.collections4.MapUtils;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import de.vdw.it.hamqtt.EnumValue;
 import de.vdw.it.hamqtt.availability.AvailabilityEnum;
+import de.vdw.it.hamqtt.config.Constants;
 import de.vdw.it.hamqtt.devices.Device;
+import de.vdw.it.hamqtt.devices.entities.DeviceTrigger;
 import de.vdw.it.hamqtt.utils.JsonUtils;
 import lombok.Value;
 import lombok.extern.slf4j.Slf4j;
@@ -60,11 +61,16 @@ public class ValueGenerator {
         value = JsonUtils.jsonMapper.writeValueAsString(entry.getValue());
       }
 
-      return new AbstractMap.SimpleEntry<>(entry.getKey(), value.getBytes(StandardCharsets.UTF_8));
+      String nodeId = entry.getKey();
+      return new AbstractMap.SimpleEntry<>(nodeId, value.getBytes(Constants.charset));
     } catch (JsonProcessingException e) {
       log.error(e.getMessage(), e);
     }
     return null;
+  }
+
+  public Map<String, byte[]> getValueMessage(DeviceTrigger deviceTrigger) {
+    return Map.of(deviceTrigger.getTopic(), deviceTrigger.getPayload().getBytes(Constants.charset));
   }
 
   public Map<String, byte[]> getValueMessages(Collection<Device> devices) {

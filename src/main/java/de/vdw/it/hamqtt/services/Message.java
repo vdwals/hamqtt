@@ -1,6 +1,6 @@
 package de.vdw.it.hamqtt.services;
 
-import java.nio.charset.StandardCharsets;
+import de.vdw.it.hamqtt.config.Constants;
 import lombok.Value;
 
 @Value
@@ -10,6 +10,6 @@ public class Message {
   boolean retain;
 
   public String asString() {
-    return new String(this.payload, StandardCharsets.UTF_8);
+    return new String(this.payload, Constants.charset);
   }
 }

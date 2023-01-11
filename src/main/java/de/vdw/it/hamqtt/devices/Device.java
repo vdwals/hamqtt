@@ -12,6 +12,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import de.vdw.it.hamqtt.availability.Availability;
 import de.vdw.it.hamqtt.devices.entities.AbstractAvailabilityEntity;
 import de.vdw.it.hamqtt.devices.entities.AbstractEntity;
+import de.vdw.it.hamqtt.devices.entities.DeviceTrigger;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.NonNull;
@@ -96,6 +97,14 @@ public class Device {
   public Optional<AbstractEntity> getConfigByObjectId(String objectId) {
     return entities.values().stream().flatMap(List::stream)
         .filter(entity -> entity.getObjectId().equals(objectId)).findFirst();
+  }
+
+  public Optional<DeviceTrigger> getDeviceTriggerByTypeAndSubtype(String type, String subtype) {
+    return entities.values().stream().flatMap(List::stream)
+        .filter(entity -> entity instanceof DeviceTrigger).map(entity -> (DeviceTrigger) entity)
+        .filter(deviceTrigger -> deviceTrigger.getType().equals(type)
+            && deviceTrigger.getSubtype().equals(subtype))
+        .findFirst();
   }
 
   public Optional<AbstractAvailabilityEntity> getEntityByUniqueId(String uniqueId) {

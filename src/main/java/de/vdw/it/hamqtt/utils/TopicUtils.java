@@ -1,13 +1,12 @@
 package de.vdw.it.hamqtt.utils;
 
-import lombok.experimental.UtilityClass;
-import org.apache.commons.lang3.ObjectUtils;
-import org.apache.commons.lang3.StringUtils;
-import org.javalite.common.Util;
-
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
+import org.apache.commons.lang3.ObjectUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.javalite.common.Util;
+import lombok.experimental.UtilityClass;
 
 @UtilityClass
 public class TopicUtils {
@@ -15,16 +14,19 @@ public class TopicUtils {
 
   public static final String COMMAND_TOPIC = "set";
 
-  public static final String DELIMITER = "/";
+  public static final String DEVICE_TRIGGER_ROOT_TOPIC = "ha2mqtt";
 
-  public static String buildTopic(String... topics) {
-    return buildTopic(Arrays.asList(topics));
-  }
+  public static final String DELIMITER = "/";
 
   public static String buildTopic(List<Object> topics) {
     List<Object> filteredList =
         topics.stream().filter(ObjectUtils::anyNotNull).collect(Collectors.toList());
     return Util.join(filteredList, DELIMITER);
+  }
+
+  public static String buildTopic(String... topics) {
+    return buildTopic(
+        Arrays.asList(topics).stream().map(s -> (Object) s).collect(Collectors.toList()));
   }
 
   public static String getRelativeTopic(String topic) {

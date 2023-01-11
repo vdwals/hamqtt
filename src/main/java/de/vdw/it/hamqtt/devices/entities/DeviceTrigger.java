@@ -1,8 +1,15 @@
 package de.vdw.it.hamqtt.devices.entities;
 
+import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import de.vdw.it.hamqtt.devices.EntityClass;
-import lombok.*;
+import de.vdw.it.hamqtt.utils.TopicUtils;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+import lombok.ToString;
+import lombok.Value;
 import lombok.experimental.SuperBuilder;
 
 @Value
@@ -11,39 +18,27 @@ import lombok.experimental.SuperBuilder;
 @ToString(callSuper = true)
 public class DeviceTrigger extends AbstractEntity {
 
-  @Override
-  public EntityClass getClassName() {
-    return EntityClass.DEVICE_TRIGGER;
+  @RequiredArgsConstructor
+  /** Subtype entries supported by Home Assistant Frontend. */
+  public enum SubType {
+    TURN_ON("turn_on"), TURN_OFF("turn_off"), BUTTON_1("button_1"), BUTTON_2("button_2"), BUTTON_3(
+        "button_3"), BUTTON_4("button_4"), BUTTON_5("button_5"), BUTTON_6("button_6");
+
+    @Getter
+    private final String value;
   }
 
   @RequiredArgsConstructor
   /** Type entries supported by Home Assistant Frontend. */
   public enum Type {
-    BUTTON_SHORT_PRESS("button_short_press"),
-    BUTTON_SHORT_RELEASE("button_short_release"),
-    BUTTON_LONG_PRESS("button_long_press"),
-    BUTTON_LONG_RELEASE("button_long_release"),
-    BUTTON_DOUBLE_PRESS("button_double_press"),
-    BUTTON_TRIPLE_PRESS("button_triple_press"),
-    BUTTON_QUADRUPLE_PRESS("button_quadruple_press"),
-    BUTTON_QUINTUPLE_PRESS("button_quintuple_press");
+    BUTTON_SHORT_PRESS("button_short_press"), BUTTON_SHORT_RELEASE(
+        "button_short_release"), BUTTON_LONG_PRESS("button_long_press"), BUTTON_LONG_RELEASE(
+            "button_long_release"), BUTTON_DOUBLE_PRESS("button_double_press"), BUTTON_TRIPLE_PRESS(
+                "button_triple_press"), BUTTON_QUADRUPLE_PRESS(
+                    "button_quadruple_press"), BUTTON_QUINTUPLE_PRESS("button_quintuple_press");
 
-    @Getter private final String value;
-  }
-
-  @RequiredArgsConstructor
-  /** Subtype entries supported by Home Assistant Frontend. */
-  public enum SubType {
-    TURN_ON("turn_on"),
-    TURN_OFF("turn_off"),
-    BUTTON_1("button_1"),
-    BUTTON_2("button_2"),
-    BUTTON_3("button_3"),
-    BUTTON_4("button_4"),
-    BUTTON_5("button_5"),
-    BUTTON_6("button_6");
-
-    @Getter private final String value;
+    @Getter
+    private final String value;
   }
 
   @JsonProperty("atype")
@@ -65,7 +60,8 @@ public class DeviceTrigger extends AbstractEntity {
    * set to an unsupported value, will render as subtype type, e.g. button_1 spammed with type set
    * to spammed and subtype set to button_1
    */
-  @NonNull String type;
+  @NonNull
+  String type;
 
   /**
    * The subtype of the trigger, e.g. button_1. Entries supported by the frontend: turn_on,
@@ -74,5 +70,21 @@ public class DeviceTrigger extends AbstractEntity {
    * button_short_press and subtype set to left_button
    */
   @JsonProperty("stype")
-  @NonNull String subtype;
+  @NonNull
+  String subtype;
+
+  @Override
+  public EntityClass getClassName() {
+    return EntityClass.DEVICE_TRIGGER;
+  }
+
+  public String getPayload() {
+    return Objects.requireNonNullElseGet(payload, () -> subtype);
+  }
+
+  public String getTopic() {
+    return Objects.requireNonNullElseGet(topic,
+        () -> TopicUtils.buildTopic(TopicUtils.DEVICE_TRIGGER_ROOT_TOPIC, getDevice().getModel(),
+            getNodeId(), type));
+  }
 }

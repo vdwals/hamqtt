@@ -1,6 +1,7 @@
 package de.vdw.it.hamqtt;
 
 import de.vdw.it.hamqtt.devices.Device;
+import de.vdw.it.hamqtt.devices.entities.DeviceTrigger;
 
 public interface HomeAssistantMQTTService {
   void addCommandListener(ICommandListener commandListener);
@@ -14,6 +15,8 @@ public interface HomeAssistantMQTTService {
   void disconnect();
 
   void publishConfigs();
+
+  void publishDeviceTrigger(DeviceTrigger deviceTrigger);
 
   void publishValues();
 }

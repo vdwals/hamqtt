@@ -1,6 +1,5 @@
 package de.vdw.it.hamqtt.services;
 
-import java.nio.charset.StandardCharsets;
 import java.util.AbstractMap;
 import java.util.Collection;
 import java.util.Map;
@@ -9,6 +8,7 @@ import java.util.stream.Collectors;
 import javax.inject.Singleton;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import de.vdw.it.hamqtt.Settings;
+import de.vdw.it.hamqtt.config.Constants;
 import de.vdw.it.hamqtt.devices.Device;
 import de.vdw.it.hamqtt.devices.entities.AbstractCommandEntity;
 import de.vdw.it.hamqtt.devices.entities.AbstractEntity;
@@ -54,8 +54,7 @@ public class ConfigGenerator {
                 String config = getConfigJson(entity);
 
                 log.debug("Config generated: {} = {}", topic, config);
-                return new AbstractMap.SimpleEntry<>(topic,
-                    config.getBytes(StandardCharsets.UTF_8));
+                return new AbstractMap.SimpleEntry<>(topic, config.getBytes(Constants.charset));
               } catch (JsonProcessingException e) {
                 log.error(e.getMessage(), e);
               }
