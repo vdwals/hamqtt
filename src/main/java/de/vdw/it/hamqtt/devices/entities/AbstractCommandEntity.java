@@ -12,7 +12,7 @@ import lombok.experimental.SuperBuilder;
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public abstract class AbstractCommandEntity extends AbstractAvailabilityEntity {
+public abstract class AbstractCommandEntity extends AbstractAvailableEntity {
   /** The MQTT topic to publish commands to change the number. */
   String commandTopic;
 

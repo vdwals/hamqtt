@@ -50,7 +50,6 @@ public class DeviceTrigger extends AbstractEntity {
 
   /** The MQTT topic subscribed to receive trigger events. */
   @JsonProperty("t")
-  @NonNull
   String topic;
 
   /**

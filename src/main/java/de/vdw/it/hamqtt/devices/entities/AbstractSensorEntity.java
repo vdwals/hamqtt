@@ -15,7 +15,7 @@ import lombok.experimental.SuperBuilder;
 @ToString(callSuper = true)
 @Getter
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public abstract class AbstractSensorEntity extends AbstractAvailabilityEntity {
+public abstract class AbstractSensorEntity extends AbstractAvailableEntity {
 
   /** Flag which defines if the entity should be enabled when first added. */
   Boolean enabledByDefault;

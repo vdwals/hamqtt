@@ -1,6 +1,5 @@
 package de.vdw.it.hamqtt.devices.entities;
 
-import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import de.vdw.it.hamqtt.devices.Device;
 import de.vdw.it.hamqtt.devices.EntityClass;
@@ -37,30 +36,18 @@ public abstract class AbstractEntity {
   @NonFinal
   Device device;
 
-  String encoding;
-
-  @NonNull
-  String objectId;
-
   @JsonIgnore
   @ToString.Exclude
   @EqualsAndHashCode.Exclude
   @NonFinal
   String nodeId;
 
-  @JsonIgnore
-  @EqualsAndHashCode.Exclude
-  @NonFinal
-  Object value;
+  /**
+   * Used instead of name for automatic generation of entity_id
+   */
+  @NonNull
+  String objectId;
 
   @JsonIgnore
   public abstract EntityClass getClassName();
-
-  public boolean setValue(Object value) {
-    boolean valueChanged = !Objects.equals(this.value, value);
-
-    this.value = value;
-
-    return valueChanged;
-  }
 }

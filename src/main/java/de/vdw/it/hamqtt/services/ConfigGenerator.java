@@ -2,6 +2,7 @@ package de.vdw.it.hamqtt.services;
 
 import java.util.AbstractMap;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -44,23 +45,23 @@ public class ConfigGenerator {
 
   public Map<String, byte[]> getConfigMessages(Collection<Device> devices) {
 
-    return devices.stream().flatMap(device -> device.getEntities().entrySet().stream())
-        .flatMap(entry -> entry.getValue().stream().filter(entity -> !(entity instanceof RawEntity))
-            .map(entity -> {
-              String nodeId = entry.getKey();
-              String topic = getConfigTopic(entity, nodeId);
+    return devices.stream()
+        .flatMap(device -> device.getEntities().values().stream().flatMap(List::stream))
+        .filter(entity -> !(entity instanceof RawEntity)).map(entity -> {
+          String nodeId = entity.getNodeId();
+          String topic = getConfigTopic(entity, nodeId);
 
-              try {
-                String config = getConfigJson(entity);
+          try {
+            String config = getConfigJson(entity);
 
-                log.debug("Config generated: {} = {}", topic, config);
-                return new AbstractMap.SimpleEntry<>(topic, config.getBytes(Constants.charset));
-              } catch (JsonProcessingException e) {
-                log.error(e.getMessage(), e);
-              }
+            log.debug("Config generated: {} = {}", topic, config);
+            return new AbstractMap.SimpleEntry<>(topic, config.getBytes(Constants.charset));
+          } catch (JsonProcessingException e) {
+            log.error(e.getMessage(), e);
+          }
 
-              return null;
-            }).filter(Objects::nonNull))
+          return null;
+        }).filter(Objects::nonNull)
         .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
   }
 

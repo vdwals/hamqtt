@@ -16,6 +16,6 @@ import lombok.experimental.SuperBuilder;
 @SuperBuilder
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
-public class RawEntity extends AbstractAvailabilityEntity {
+public class RawEntity extends AbstractAvailableEntity {
   @NonNull EntityClass className;
 }

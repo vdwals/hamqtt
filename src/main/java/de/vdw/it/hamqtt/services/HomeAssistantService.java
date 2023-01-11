@@ -43,7 +43,7 @@ public class HomeAssistantService implements HomeAssistantMQTTService {
 
     Availability serverAvailability = Availability.builder().topic(availabilityTopic).build();
 
-    Device serverDevice = Device.builder().name("HA-MQTT-Server").swVersion("3.2.0").nodeId(nodeId)
+    Device serverDevice = Device.builder().name("HA-MQTT-Server").swVersion("3.6.0").nodeId(nodeId)
         .defaultAvailability(serverAvailability).build();
 
     BinarySensor onlineSensor = BinarySensor.builder().name(this.settings.getSensorName())

@@ -2,6 +2,7 @@ package de.vdw.it.hamqtt.utils;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -25,8 +26,8 @@ public class TopicUtils {
   }
 
   public static String buildTopic(String... topics) {
-    return buildTopic(
-        Arrays.asList(topics).stream().map(s -> (Object) s).collect(Collectors.toList()));
+    return buildTopic(Arrays.asList(topics).stream().filter(Objects::nonNull).map(s -> (Object) s)
+        .collect(Collectors.toList()));
   }
 
   public static String getRelativeTopic(String topic) {
