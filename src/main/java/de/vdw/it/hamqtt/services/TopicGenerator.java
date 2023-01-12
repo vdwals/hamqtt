@@ -1,9 +1,12 @@
 package de.vdw.it.hamqtt.services;
 
 import static de.vdw.it.hamqtt.utils.TopicUtils.buildTopic;
-import de.vdw.it.hamqtt.Settings;
+import static de.vdw.it.hamqtt.utils.TopicUtils.isRelativeTopic;
+import static de.vdw.it.hamqtt.utils.TopicUtils.removeRelativeTopic;
 import java.util.List;
 import javax.inject.Singleton;
+import de.vdw.it.hamqtt.Settings;
+import de.vdw.it.hamqtt.devices.entities.DeviceTrigger;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 
@@ -28,6 +31,21 @@ public class TopicGenerator {
 
   public String getFullDataTopic(String nodeId) {
     return buildTopic(List.of(getFullTopic(nodeId), DATA_TOPIC));
+  }
+
+  public String getFullDeviceTriggerTopic(DeviceTrigger deviceTrigger) {
+    /*
+     * Return fixed topic
+     */
+    if (!isRelativeTopic(deviceTrigger.getTopic())) {
+      return deviceTrigger.getTopic();
+    }
+
+    /*
+     * Replace relative path
+     */
+    return buildTopic(List.of(getFullTopic(deviceTrigger.getNodeId()),
+        removeRelativeTopic(deviceTrigger.getTopic())));
   }
 
   public String getFullTopic(String nodeId) {

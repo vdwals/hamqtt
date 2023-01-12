@@ -78,12 +78,10 @@ public class DeviceTrigger extends AbstractEntity {
   }
 
   public String getPayload() {
-    return Objects.requireNonNullElseGet(payload, () -> subtype);
+    return Objects.requireNonNullElseGet(payload, () -> type);
   }
 
   public String getTopic() {
-    return Objects.requireNonNullElseGet(topic,
-        () -> TopicUtils.buildTopic(TopicUtils.DEVICE_TRIGGER_ROOT_TOPIC, getDevice().getModel(),
-            getNodeId(), type));
+    return Objects.requireNonNullElseGet(topic, () -> TopicUtils.getRelativeTopic(subtype));
   }
 }

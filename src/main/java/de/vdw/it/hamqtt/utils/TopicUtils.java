@@ -11,7 +11,7 @@ import lombok.experimental.UtilityClass;
 
 @UtilityClass
 public class TopicUtils {
-  static final String RELATIVE_TOPIC = "~";
+  private static final String RELATIVE_TOPIC = "~";
 
   public static final String COMMAND_TOPIC = "set";
 
@@ -36,5 +36,9 @@ public class TopicUtils {
 
   public static String removeRelativeTopic(String topic) {
     return StringUtils.remove(topic, RELATIVE_TOPIC + DELIMITER);
+  }
+
+  public boolean isRelativeTopic(String topic) {
+    return topic.startsWith(RELATIVE_TOPIC + DELIMITER);
   }
 }

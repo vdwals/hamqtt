@@ -83,6 +83,7 @@ public class HomeAssistantService implements HomeAssistantMQTTService {
   public void connect() {
     this.mqttService.connect();
     this.publishConfigs();
+    this.publishValues();
   }
 
   @Override
@@ -103,7 +104,6 @@ public class HomeAssistantService implements HomeAssistantMQTTService {
     Map<String, byte[]> message = valueGenerator.getValueMessage(deviceTrigger);
 
     this.mqttService.publish(message, false);
-
   }
 
   @Override

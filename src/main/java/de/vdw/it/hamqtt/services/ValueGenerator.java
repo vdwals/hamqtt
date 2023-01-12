@@ -70,7 +70,11 @@ public class ValueGenerator {
   }
 
   public Map<String, byte[]> getValueMessage(DeviceTrigger deviceTrigger) {
-    return Map.of(deviceTrigger.getTopic(), deviceTrigger.getPayload().getBytes(Constants.charset));
+    String topic = this.topicGenerator.getFullDeviceTriggerTopic(deviceTrigger);
+
+    byte[] payload = deviceTrigger.getPayload().getBytes(Constants.charset);
+
+    return Map.of(topic, payload);
   }
 
   public Map<String, byte[]> getValueMessages(Collection<Device> devices) {
