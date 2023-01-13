@@ -11,7 +11,7 @@ import lombok.experimental.UtilityClass;
 
 @UtilityClass
 public class TopicUtils {
-  private static final String RELATIVE_TOPIC = "~";
+  public static final String RELATIVE_TOPIC = "~";
 
   public static final String COMMAND_TOPIC = "set";
 

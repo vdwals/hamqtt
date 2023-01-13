@@ -1,6 +1,7 @@
 package de.vdw.it.hamqtt.devices.entities;
 
 import java.util.Objects;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import de.vdw.it.hamqtt.devices.EntityClass;
 import de.vdw.it.hamqtt.utils.TopicUtils;
@@ -8,8 +9,10 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 import lombok.ToString;
 import lombok.Value;
+import lombok.experimental.NonFinal;
 import lombok.experimental.SuperBuilder;
 
 @Value
@@ -44,6 +47,12 @@ public class DeviceTrigger extends AbstractEntity {
   @JsonProperty("atype")
   String automationType = "trigger";
 
+  @JsonIgnore
+  @EqualsAndHashCode.Exclude
+  @Setter
+  @NonFinal
+  DeviceTriggerAction parentEntity;
+
   /** Optional payload to match the payload being sent over the topic. */
   @JsonProperty("pl")
   String payload;
@@ -59,7 +68,6 @@ public class DeviceTrigger extends AbstractEntity {
    * set to an unsupported value, will render as subtype type, e.g. button_1 spammed with type set
    * to spammed and subtype set to button_1
    */
-  @NonNull
   String type;
 
   /**
@@ -78,10 +86,24 @@ public class DeviceTrigger extends AbstractEntity {
   }
 
   public String getPayload() {
-    return Objects.requireNonNullElseGet(payload, () -> type);
+    /*
+     * If device trigger is connected to entity, the subtype is the payload and the type is the
+     * topic
+     */
+    return Objects.requireNonNullElseGet(payload, () -> parentEntity == null ? type : subtype);
   }
 
   public String getTopic() {
-    return Objects.requireNonNullElseGet(topic, () -> TopicUtils.getRelativeTopic(subtype));
+    return Objects.requireNonNullElseGet(topic,
+        () -> TopicUtils.getRelativeTopic(parentEntity == null ? subtype : type));
+  }
+
+  /**
+   * Returns set type or "action".
+   *
+   * @return type of device trigger
+   */
+  public String getType() {
+    return Objects.requireNonNullElse(type, DeviceTriggerAction.ACTION);
   }
 }

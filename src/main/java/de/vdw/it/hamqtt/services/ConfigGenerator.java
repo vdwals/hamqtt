@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javax.inject.Singleton;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import de.vdw.it.hamqtt.Settings;
@@ -43,26 +44,44 @@ public class ConfigGenerator {
     return JsonUtils.jsonMapper.writeValueAsString(map);
   }
 
+  private Map<String, byte[]> getConfigMapOfEntityStream(Stream<AbstractEntity> entityStream) {
+    return entityStream.map(entity -> {
+      String nodeId = entity.getNodeId();
+      String topic = getConfigTopic(entity, nodeId);
+
+      try {
+        String config = getConfigJson(entity);
+
+        log.debug("Config generated: {} = {}", topic, config);
+        return new AbstractMap.SimpleEntry<>(topic, config.getBytes(Constants.charset));
+      } catch (JsonProcessingException e) {
+        log.error(e.getMessage(), e);
+      }
+
+      return null;
+    }).filter(Objects::nonNull).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+  }
+
   public Map<String, byte[]> getConfigMessages(Collection<Device> devices) {
 
-    return devices.stream()
+    Stream<AbstractEntity> entityStream = devices.stream()
         .flatMap(device -> device.getEntities().values().stream().flatMap(List::stream))
-        .filter(entity -> !(entity instanceof RawEntity)).map(entity -> {
-          String nodeId = entity.getNodeId();
-          String topic = getConfigTopic(entity, nodeId);
+        .filter(entity -> !(entity instanceof RawEntity));
 
-          try {
-            String config = getConfigJson(entity);
 
-            log.debug("Config generated: {} = {}", topic, config);
-            return new AbstractMap.SimpleEntry<>(topic, config.getBytes(Constants.charset));
-          } catch (JsonProcessingException e) {
-            log.error(e.getMessage(), e);
-          }
 
-          return null;
-        }).filter(Objects::nonNull)
-        .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+    /*
+     * Stream<AbstractEntity> deviceTriggerStream = entityStream.stream().filter(entity -> entity
+     * instanceof DeviceTriggerAction) .map(entity -> ((DeviceTriggerAction)
+     * entity).getDeviceTriggers()).flatMap(List::stream) .map(deviceTrigger -> (AbstractEntity)
+     * deviceTrigger);
+     * 
+     * Map<String, byte[]> deviceTriggers = getConfigMapOfEntityStream(deviceTriggerStream);
+     * 
+     * entities.putAll(deviceTriggers);
+     */
+
+    return getConfigMapOfEntityStream(entityStream);
   }
 
   private String getConfigTopic(AbstractEntity config, String nodeId) {
