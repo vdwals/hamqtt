@@ -14,6 +14,12 @@ import lombok.ToString;
 import lombok.Value;
 import lombok.experimental.SuperBuilder;
 
+/**
+ * This entity can be used to create the same device trigger behaviour as with zigbee2mqtt.
+ *
+ * @author Dennis v. d. Wals
+ *
+ */
 @SuperBuilder
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
