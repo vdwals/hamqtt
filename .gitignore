@@ -50,3 +50,6 @@ Thumbs.db
 mqtt-pw.txt
 *.iml
 *.orig
+.settings/
+.classpath
+.project
