@@ -5,12 +5,8 @@ import java.util.LinkedList;
 import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
-import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
 import javax.inject.Singleton;
 import org.apache.commons.lang3.StringUtils;
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
@@ -39,15 +35,14 @@ public class MqttService implements IMqttMessageListener, MqttCallback {
 
   Set<IMqttUpdateListener> listener = new HashSet<>();
 
-  BlockingQueue<Message> messageQueue = new LinkedBlockingQueue<>();
-
   MqttConnectOptions options = new MqttConnectOptions();
 
   MqttClient mqtt;
 
   Queue<String> subscribeTopics = new LinkedList<>();
 
-  ScheduledExecutorService executorService = Executors.newScheduledThreadPool(1);
+
+  ExecutorService executorService = Executors.newCachedThreadPool();
 
   @NonFinal
   @Setter
@@ -79,10 +74,6 @@ public class MqttService implements IMqttMessageListener, MqttCallback {
     }
 
     reconnect();
-
-    this.executorService.scheduleAtFixedRate(() -> {
-      publishMessages();
-    }, 100, 100, TimeUnit.MILLISECONDS);
 
     this.listener.forEach(IMqttUpdateListener::connected);
   }
@@ -119,42 +110,24 @@ public class MqttService implements IMqttMessageListener, MqttCallback {
   }
 
   public void publish(Map<String, byte[]> messages, boolean retain) {
-    messages.forEach((topic, payload) -> {
-      try {
-        this.messageQueue.put(new Message(topic, payload, retain));
-      } catch (InterruptedException e) {
-        log.error(e.getMessage(), e);
-      }
-    });
-  }
-
-  private void publishMessages() {
     if (!this.mqtt.isConnected()) {
       reconnect();
-      return;
     }
-    if (!this.messageQueue.isEmpty()) {
-      log.debug("Publishing {} messages.", this.messageQueue.size());
 
-      AtomicInteger counter = new AtomicInteger();
+    messages.entrySet().parallelStream()
+        .map(entry -> new Message(entry.getKey(), entry.getValue(), retain)).forEach(message -> {
+          if (message.getPayload().length > 255) {
+            log.warn("Message exceeds limit of 255 characters {}", message.asString());
+          }
+          executorService.submit(() -> {
+            try {
+              this.mqtt.publish(message.getTopic(), message.getPayload(), 0, message.isRetain());
 
-      Message message;
-      while ((message = this.messageQueue.poll()) != null) {
-        if (message.getPayload().length > 255) {
-          log.warn("Message exceeds limit of 255 characters {}", message.asString());
-        }
-
-        try {
-
-          log.trace("Publishing message {}", counter.get());
-          this.mqtt.publish(message.getTopic(), message.getPayload(), 0, message.isRetain());
-          log.trace("Message published: {}", counter.getAndIncrement());
-
-        } catch (MqttException e) {
-          log.error(e.getMessage(), e);
-        }
-      }
-    }
+            } catch (MqttException e) {
+              log.error(e.getMessage(), e);
+            }
+          });
+        });
   }
 
   private void reconnect() {
